@@ -433,6 +433,17 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
             </button>
+            <div class="inline-flex items-center gap-1">
+              <button id="btnHeaderSheets" type="button" onclick="switchTab('backup')" class="toray-glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5" title="ตั้งค่าเชื่อมต่อ Google Sheets ออนไลน์">
+                <span id="gsHeaderDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+                <span id="gsHeaderLabel">Google Sheets</span>
+              </button>
+              <button id="btnHeaderSyncNow" type="button" onclick="pullFromGoogleSheets(false)" class="hidden toray-glass-btn p-2 rounded-xl text-xs" title="ดึงข้อมูลล่าสุดจาก Google Sheets ทันที">
+                <svg id="gsHeaderRefreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+            </div>
             <button id="btnHeaderAnalytics" type="button" onclick="switchTab('analytics')" class="toray-glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5" title="เปิดกราฟสถิติการเบิกและต้นทุนเครื่องจักร">
               <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -509,7 +520,8 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
               </svg>
-              <span>สำรองข้อมูล</span>
+              <span>Google Sheets &amp; สำรอง</span>
+              <span id="navGsDot" class="hidden w-2 h-2 rounded-full bg-emerald-500"></span>
             </button>
           </nav>
         </div>
@@ -887,8 +899,116 @@
         </div>
       </section>
 
-      <!-- TAB 7: BACKUP & LOCAL DB -->
+      <!-- TAB 7: GOOGLE SHEETS CLOUD SYNC & LOCAL BACKUP -->
       <section id="view-backup" class="hidden space-y-4">
+        <!-- Google Sheets + Google Drive Cloud Sync Card -->
+        <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-4 border-2" style="border-color: rgba(21, 74, 209, 0.22);">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white shadow-sm" style="background: linear-gradient(135deg, #0F9D58 0%, #0B8043 100%);">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-base font-bold flex flex-wrap items-center gap-2">
+                  <span>เชื่อมต่อฐานข้อมูลกลาง Google Sheets + Google Drive</span>
+                  <span id="gsStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold badge-muted">ยังไม่เชื่อมต่อ</span>
+                </h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+                  อัปเดตข้อมูลอะไหล่ ประวัติเบิก-จ่าย และใบอนุมัติลง Google Sheets อัตโนมัติ พร้อมอัปโหลดรูปภาพเก็บในโฟลเดอร์ Google Drive เพื่อให้ทุกเครื่องในแผนกเห็นข้อมูลตรงกันแบบเรียลไทม์ (ฟรี 100%)
+                </p>
+              </div>
+            </div>
+            <div id="gsSheetLinkWrap" class="hidden flex items-center gap-2">
+              <a id="gsOpenSheetLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5" style="color: #0B8043; border-color: rgba(15, 157, 88, 0.35);">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                <span id="gsSheetNameLabel">เปิด Google Sheet</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div class="lg:col-span-2 space-y-1">
+              <label for="gsUrlInput" class="block text-xs font-semibold">Google Apps Script Web App URL <span style="color: var(--error);">*</span></label>
+              <input id="gsUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="input-field w-full px-3 py-2 rounded-xl text-xs font-mono" />
+            </div>
+            <div class="space-y-1">
+              <label for="gsKeyInput" class="block text-xs font-semibold">รหัสเชื่อมต่อ (Sync Key - ไม่บังคับ)</label>
+              <input id="gsKeyInput" type="text" placeholder="เว้นว่างไว้หากไม่ได้ตั้งใน Code.gs" class="input-field w-full px-3 py-2 rounded-xl text-xs font-mono" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="gsAutoSyncCheck" type="checkbox" checked onchange="toggleGsAutoSync()" class="rounded" />
+              <span>ซิงก์อัตโนมัติทุกครั้งที่เพิ่ม/แก้ไข/เบิก/อนุมัติ และดึงอัปเดตทุก 30 วินาที</span>
+            </label>
+            <div id="gsLastSyncText" class="text-[var(--muted-foreground)] tabular-nums">ซิงก์ล่าสุด: ยังไม่เคยซิงก์</div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnGsConnect" type="button" onclick="saveAndTestGoogleSheet()" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+              <span>ทดสอบและเชื่อมต่อ Google Sheets</span>
+            </button>
+            <button id="btnGsPull" type="button" onclick="pullFromGoogleSheets(false)" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>ดึงข้อมูลล่าสุดจาก Sheets</span>
+            </button>
+            <button id="btnGsPush" type="button" onclick="pushAllToGoogleSheets()" class="btn-in px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>อัปโหลดข้อมูลทั้งหมดขึ้น Sheets</span>
+            </button>
+            <button id="btnGsDisconnect" type="button" onclick="disconnectGoogleSheets()" class="hidden btn-out px-3 py-2 rounded-xl text-xs font-semibold">
+              ตัดการเชื่อมต่อ
+            </button>
+          </div>
+
+          <!-- Team Auto-Connect Link (Visible once connected) -->
+          <div id="gsTeamShareBox" class="hidden rounded-xl p-3.5 surface-subtle border border-[var(--border)] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold" style="color: #0E3EAB;">🔗 ลิงก์เชื่อมอัตโนมัติสำหรับส่งให้ทีมช่างในแผนก (ไม่ต้องตั้งค่า URL เอง)</div>
+              <button type="button" onclick="copyGsTeamShareLink()" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">คัดลอกลิงก์เชื่อมอัตโนมัติ</button>
+            </div>
+            <input id="gsTeamShareUrl" type="text" readonly onclick="this.select()" class="input-field w-full px-2.5 py-1.5 rounded-lg text-xs font-mono" />
+            <p class="text-[11px] text-[var(--muted-foreground)]">เมื่อช่างหรือเจ้าหน้าที่เปิดลิงก์นี้บนมือถือหรือคอมพิวเตอร์ ระบบจะผูกเข้ากับ Google Sheet ของแผนกและดึงสต็อกล่าสุดให้อัตโนมัติทันที</p>
+          </div>
+
+          <!-- Built-in 5-step Apps Script Setup Guide -->
+          <details id="gsSetupGuide" open class="rounded-xl surface-subtle border border-[var(--border)] p-3.5 text-xs">
+            <summary class="font-bold cursor-pointer select-none flex flex-wrap items-center justify-between gap-2">
+              <span>📖 วิธีสร้าง Google Sheet และติดตั้ง Apps Script ครั้งแรก (5 ขั้นตอน · ใช้เวลา 3 นาที)</span>
+              <span class="text-[11px] font-medium text-[var(--muted-foreground)]">คลิกเพื่อพับ/ขยาย</span>
+            </summary>
+            <div class="mt-3 space-y-2.5 leading-relaxed text-[var(--muted-foreground)]">
+              <ol class="list-decimal list-inside space-y-1.5">
+                <li>เปิด <a href="https://sheets.new" target="_blank" rel="noopener noreferrer" class="font-semibold underline" style="color: #154AD1;">sheets.new</a> เพื่อสร้างไฟล์ Google Sheet ใหม่ (ตั้งชื่อเช่น <strong class="text-[var(--foreground)]">Toray Spare Parts Database</strong>)</li>
+                <li>ที่แถบเมนูด้านบน เลือก <strong class="text-[var(--foreground)]">ส่วนขยาย (Extensions) → Apps Script</strong></li>
+                <li>ลบโค้ดเดิมออกทั้งหมด แล้วกดปุ่ม <strong class="text-[var(--foreground)]">"คัดลอกโค้ด Apps Script"</strong> ด้านล่าง นำไปวางแทนที่และกดบันทึก (<code class="px-1 py-0.5 rounded bg-[var(--card)]">Ctrl+S</code>)</li>
+                <li>กดปุ่ม <strong class="text-[var(--foreground)]">ทำให้ใช้งานได้ (Deploy) → การทำให้ใช้งานได้รายการใหม่ (New deployment)</strong> แล้วเลือก:
+                  <ul class="list-disc list-inside ml-4 mt-1 space-y-0.5">
+                    <li>ประเภท (Type): <strong class="text-[var(--foreground)]">เว็บแอป (Web app)</strong></li>
+                    <li>ดำเนินการในฐานะ (Execute as): <strong class="text-[var(--foreground)]">ฉัน (Me)</strong></li>
+                    <li>ผู้ที่มีสิทธิ์เข้าถึง (Who has access): <strong class="text-[var(--foreground)]">ทุกคน (Anyone)</strong></li>
+                  </ul>
+                </li>
+                <li>กด <strong class="text-[var(--foreground)]">ทำให้ใช้งานได้ (Deploy)</strong> → กดอนุญาตสิทธิ์ (หากขึ้นหน้าเตือน Google ให้กด <strong class="text-[var(--foreground)]">ขั้นสูง (Advanced) → ไปยัง... (ไม่ปลอดภัย) → อนุญาต</strong>) → คัดลอก <strong class="text-[var(--foreground)]">URL ของเว็บแอป</strong> มาวางในช่องด้านบน แล้วกด <strong class="text-[var(--foreground)]">"ทดสอบและเชื่อมต่อ"</strong> และ <strong class="text-[var(--foreground)]">"อัปโหลดข้อมูลทั้งหมดขึ้น Sheets"</strong></li>
+              </ol>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button id="btnCopyAppsScript" type="button" onclick="copyAppsScriptCode()" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  <span>คัดลอกโค้ด Apps Script (Code.gs)</span>
+                </button>
+                <button type="button" onclick="downloadAppsScriptFile()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold">
+                  ดาวน์โหลดไฟล์ Code.gs
+                </button>
+                <span class="text-[11px]">ระบบจะสร้าง 4 ชีต (Parts, Transactions, Approvals, Settings) + โฟลเดอร์รูปบน Google Drive ให้อัตโนมัติ</span>
+              </div>
+            </div>
+          </details>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="surface-card rounded-xl p-4 sm:p-5 space-y-4">
             <div class="flex items-start justify-between gap-2">
@@ -1577,7 +1697,18 @@
       autoAnimateOnAction: localStorage.getItem('sp_auto_anim') !== '0',
       isManagerUnlocked: false,
       managerName: localStorage.getItem('sp_mgr_name') || 'ผู้จัดการแผนกวิศวกรรม',
-      managerPin: localStorage.getItem('sp_mgr_pin') || '1234'
+      managerPin: localStorage.getItem('sp_mgr_pin') || '1234',
+      gsSync: {
+        url: localStorage.getItem('sp_gs_url') || '',
+        key: localStorage.getItem('sp_gs_key') || '',
+        sheetName: localStorage.getItem('sp_gs_sheet_name') || '',
+        sheetUrl: localStorage.getItem('sp_gs_sheet_url') || '',
+        autoSync: localStorage.getItem('sp_gs_autosync') !== '0',
+        syncing: false,
+        hasPending: false,
+        lastSyncAt: localStorage.getItem('sp_gs_last_sync') || '',
+        lastError: ''
+      }
     };
 
     function openLocalDB() {
@@ -2108,6 +2239,12 @@
       state.transactions.unshift(txRecord);
       await saveTxToDB(txRecord);
 
+      syncMutationToSheets('upsertApproval', {
+        approval: updatedReq,
+        part: updatedPart,
+        transaction: txRecord
+      });
+
       state.selectedRackId = updatedPart.rackId;
       renderAll();
 
@@ -2163,6 +2300,8 @@
       };
       state.approvals[aIdx] = updatedReq;
       await saveApprovalToDB(updatedReq);
+
+      syncMutationToSheets('upsertApproval', { approval: updatedReq });
 
       closeRejectModal();
       renderAll();
@@ -3869,15 +4008,24 @@
         state.parts[idx] = savedPart;
         await savePartToDB(savedPart);
 
+        let adjTx = null;
         if (prev.qty !== qty) {
-          const adjTx = {
+          adjTx = {
             id: 'tx-' + Date.now(), partId: savedPart.id, partCode: savedPart.code, partName: savedPart.name,
-            unit: savedPart.unit, type: 'ADJUST', qty: Math.abs(qty - prev.qty),
+            unit: savedPart.unit, unitPrice: savedPart.unitPrice || 0,
+            totalCost: Math.abs(qty - prev.qty) * (savedPart.unitPrice || 0),
+            machine: savedPart.machine || '',
+            type: 'ADJUST', qty: Math.abs(qty - prev.qty),
             beforeQty: prev.qty, afterQty: qty, operator: 'หัวหน้าแผนก / ผู้ดูแลระบบ',
             ref: `ปรับยอดที่ ${location}`, note: 'ปรับยอดคงเหลือโดยตรง', timestamp: nowIso
           };
           state.transactions.unshift(adjTx);
           await saveTxToDB(adjTx);
+        }
+        if (adjTx) {
+          syncMutationToSheets('addTransaction', { part: savedPart, transaction: adjTx });
+        } else {
+          syncMutationToSheets('upsertPart', { part: savedPart });
         }
         showToast(`อัปเดตอะไหล่ ${code} ที่ ${location} แล้ว`);
       } else {
@@ -3897,14 +4045,23 @@
         state.parts.unshift(savedPart);
         await savePartToDB(savedPart);
 
+        let initTx = null;
         if (qty > 0) {
-          const initTx = {
+          initTx = {
             id: 'tx-' + Date.now(), partId: savedPart.id, partCode: savedPart.code, partName: savedPart.name,
-            unit: savedPart.unit, type: 'IN', qty, beforeQty: 0, afterQty: qty,
+            unit: savedPart.unit, unitPrice: savedPart.unitPrice || 0,
+            totalCost: qty * (savedPart.unitPrice || 0),
+            machine: savedPart.machine || '',
+            type: 'IN', qty, beforeQty: 0, afterQty: qty,
             operator: 'ผู้ดูแลระบบ', ref: `สต็อกตั้งต้น (${location})`, note: 'เพิ่มรายการอะไหล่ใหม่เข้าคลัง', timestamp: nowIso
           };
           state.transactions.unshift(initTx);
           await saveTxToDB(initTx);
+        }
+        if (initTx) {
+          syncMutationToSheets('addTransaction', { part: savedPart, transaction: initTx });
+        } else {
+          syncMutationToSheets('upsertPart', { part: savedPart });
         }
         showToast(`เพิ่มอะไหล่ ${code} ลง ${location} เรียบร้อยแล้ว`);
       }
@@ -3926,6 +4083,7 @@
       if (!confirm(`ยืนยันการลบอะไหล่ "${p.code} - ${p.name}" ออกจากคลังหรือไม่?`)) return;
       state.parts = state.parts.filter((x) => x.id !== editId);
       await deletePartFromDB(editId);
+      syncMutationToSheets('deletePart', { partId: editId });
       closePartModal();
       closeDetailModal();
       renderAll();
@@ -4123,6 +4281,7 @@
         if (immediate) {
           await executeApproveRequest(reqRecord.id);
         } else {
+          syncMutationToSheets('upsertApproval', { approval: reqRecord });
           renderAll();
           showToast(`ส่งใบขอเบิก ${reqCode} (${p.code} × ${rawQty} ${p.unit} • ${formatCurrency(rawQty * unitPrice)}) รอผู้จัดการแผนกอนุมัติแล้ว`, 'warning');
         }
@@ -4149,6 +4308,8 @@
       };
       state.transactions.unshift(txRecord);
       await saveTxToDB(txRecord);
+
+      syncMutationToSheets('addTransaction', { part: updatedPart, transaction: txRecord });
 
       state.selectedRackId = updatedPart.rackId;
       closeTxModal();
@@ -4357,10 +4518,490 @@
     }
 
     // =========================================================================
+    // 12B. GOOGLE SHEETS & GOOGLE DRIVE CLOUD SYNC ENGINE
+    // =========================================================================
+    let gsPollTimer = null;
+    let gsLastVisibilityPull = 0;
+
+    function isAnyModalOpen() {
+      const ids = ['partModal', 'txModal', 'detailModal', 'lightboxModal', 'animModal', 'managerPinModal', 'rejectModal', 'managerSettingsModal'];
+      return ids.some((id) => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+    }
+
+    function encodeBase64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeBase64Url(b64) {
+      const norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = norm + '='.repeat((4 - (norm.length % 4)) % 4);
+      const bin = atob(pad);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function buildGsTeamShareLink() {
+      if (!state.gsSync.url) return '';
+      const payload = JSON.stringify({ u: state.gsSync.url, k: state.gsSync.key || '' });
+      const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+      const base = isHttp
+        ? (window.location.origin + window.location.pathname)
+        : 'https://channarong-toray.github.io/toray-spare-parts/';
+      return `${base}#gs=${encodeBase64Url(payload)}`;
+    }
+
+    function parseAutoConnectHash() {
+      try {
+        const h = window.location.hash || '';
+        const match = h.match(/gs=([A-Za-z0-9\-_]+)/);
+        if (!match) return false;
+        const parsed = JSON.parse(decodeBase64Url(match[1]));
+        if (parsed && typeof parsed.u === 'string' && parsed.u.startsWith('https://')) {
+          state.gsSync.url = parsed.u.trim();
+          state.gsSync.key = String(parsed.k || '').trim();
+          state.gsSync.autoSync = true;
+          localStorage.setItem('sp_gs_url', state.gsSync.url);
+          localStorage.setItem('sp_gs_key', state.gsSync.key);
+          localStorage.setItem('sp_gs_autosync', '1');
+          try {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          } catch (e) {}
+          return true;
+        }
+      } catch (err) {
+        // Ignore malformed hash
+      }
+      return false;
+    }
+
+    function updateGsSyncUI() {
+      const gs = state.gsSync;
+      const connected = Boolean(gs.url);
+
+      // Header status pill
+      const hDot = document.getElementById('gsHeaderDot');
+      const hLabel = document.getElementById('gsHeaderLabel');
+      const hSyncBtn = document.getElementById('btnHeaderSyncNow');
+      const hRefreshIcon = document.getElementById('gsHeaderRefreshIcon');
+      const navDot = document.getElementById('navGsDot');
+      const storageBadge = document.getElementById('storageBadgeText');
+
+      if (hDot && hLabel) {
+        if (!connected) {
+          hDot.className = 'w-2 h-2 rounded-full bg-slate-300';
+          hLabel.textContent = 'Google Sheets';
+        } else if (gs.syncing) {
+          hDot.className = 'w-2 h-2 rounded-full bg-sky-300 animate-pulse';
+          hLabel.textContent = 'กำลังซิงก์...';
+        } else if (gs.hasPending || gs.lastError) {
+          hDot.className = 'w-2 h-2 rounded-full bg-amber-300';
+          hLabel.textContent = 'Sheets (รอซิงก์)';
+        } else {
+          hDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          hLabel.textContent = 'Sheets ✓';
+        }
+      }
+      if (hSyncBtn) hSyncBtn.classList.toggle('hidden', !connected);
+      if (hRefreshIcon) hRefreshIcon.classList.toggle('animate-spin', gs.syncing);
+      if (navDot) navDot.classList.toggle('hidden', !connected);
+      if (storageBadge) {
+        storageBadge.textContent = connected
+          ? 'Google Sheets + แคชในเครื่อง'
+          : (useFallbackStorage ? 'เก็บในเครื่อง (LocalStorage)' : 'เก็บในเครื่อง (IndexedDB)');
+      }
+
+      // Backup / Google Sheets view controls
+      const badge = document.getElementById('gsStatusBadge');
+      const urlInput = document.getElementById('gsUrlInput');
+      const keyInput = document.getElementById('gsKeyInput');
+      const autoCheck = document.getElementById('gsAutoSyncCheck');
+      const lastText = document.getElementById('gsLastSyncText');
+      const disBtn = document.getElementById('btnGsDisconnect');
+      const sheetLinkWrap = document.getElementById('gsSheetLinkWrap');
+      const openSheetLink = document.getElementById('gsOpenSheetLink');
+      const sheetNameLabel = document.getElementById('gsSheetNameLabel');
+      const shareBox = document.getElementById('gsTeamShareBox');
+      const shareUrlInput = document.getElementById('gsTeamShareUrl');
+      const setupGuide = document.getElementById('gsSetupGuide');
+
+      if (urlInput && document.activeElement !== urlInput) urlInput.value = gs.url;
+      if (keyInput && document.activeElement !== keyInput) keyInput.value = gs.key;
+      if (autoCheck) autoCheck.checked = gs.autoSync;
+      if (disBtn) disBtn.classList.toggle('hidden', !connected);
+
+      if (badge) {
+        if (!connected) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold badge-muted';
+          badge.textContent = 'ยังไม่เชื่อมต่อ';
+        } else if (gs.syncing) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold badge-info';
+          badge.textContent = 'กำลังซิงก์ข้อมูล...';
+        } else if (gs.hasPending || gs.lastError) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold badge-warning';
+          badge.textContent = 'มีรายการรอซิงก์';
+        } else {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold badge-success';
+          badge.textContent = 'เชื่อมต่อ Google Sheets แล้ว';
+        }
+      }
+
+      if (lastText) {
+        if (gs.lastError) {
+          lastText.textContent = `แจ้งเตือนล่าสุด: ${gs.lastError}`;
+        } else if (gs.lastSyncAt) {
+          lastText.textContent = `ซิงก์ล่าสุด: ${formatDateTime(gs.lastSyncAt)}`;
+        } else {
+          lastText.textContent = 'ซิงก์ล่าสุด: ยังไม่เคยซิงก์';
+        }
+      }
+
+      if (sheetLinkWrap && openSheetLink && sheetNameLabel) {
+        if (connected && gs.sheetUrl) {
+          sheetLinkWrap.classList.remove('hidden');
+          openSheetLink.href = gs.sheetUrl;
+          sheetNameLabel.textContent = gs.sheetName ? `เปิดชีต: ${gs.sheetName}` : 'เปิด Google Sheet';
+        } else {
+          sheetLinkWrap.classList.add('hidden');
+        }
+      }
+
+      if (shareBox && shareUrlInput) {
+        if (connected) {
+          shareBox.classList.remove('hidden');
+          shareUrlInput.value = buildGsTeamShareLink();
+        } else {
+          shareBox.classList.add('hidden');
+        }
+      }
+
+      if (setupGuide && connected && gs.lastSyncAt) {
+        setupGuide.removeAttribute('open');
+      }
+    }
+
+    async function gsFetchGet(action, overrideUrl, overrideKey) {
+      const baseUrl = (overrideUrl !== undefined ? overrideUrl : state.gsSync.url).trim();
+      const key = (overrideKey !== undefined ? overrideKey : state.gsSync.key).trim();
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      const url = `${baseUrl}${sep}action=${encodeURIComponent(action)}${key ? '&key=' + encodeURIComponent(key) : ''}&_t=${Date.now()}`;
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data || data.ok === false) {
+        throw new Error((data && data.error) || 'ไม่สามารถอ่านข้อมูลจาก Google Sheets ได้');
+      }
+      return data;
+    }
+
+    async function gsFetchPost(action, payload) {
+      const baseUrl = state.gsSync.url.trim();
+      const key = state.gsSync.key.trim();
+      const res = await fetch(baseUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, key, payload }),
+        redirect: 'follow'
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data || data.ok === false) {
+        throw new Error((data && data.error) || 'ไม่สามารถบันทึกข้อมูลลง Google Sheets ได้');
+      }
+      return data;
+    }
+
+    function toggleGsAutoSync() {
+      const el = document.getElementById('gsAutoSyncCheck');
+      state.gsSync.autoSync = Boolean(el && el.checked);
+      localStorage.setItem('sp_gs_autosync', state.gsSync.autoSync ? '1' : '0');
+      showToast(state.gsSync.autoSync ? 'เปิดซิงก์ Google Sheets อัตโนมัติแล้ว' : 'ปิดซิงก์อัตโนมัติชั่วคราว (กดปุ่มซิงก์เองได้)');
+    }
+
+    async function saveAndTestGoogleSheet() {
+      const urlEl = document.getElementById('gsUrlInput');
+      const keyEl = document.getElementById('gsKeyInput');
+      const rawUrl = (urlEl ? urlEl.value : '').trim();
+      const rawKey = (keyEl ? keyEl.value : '').trim();
+
+      if (!rawUrl || !rawUrl.startsWith('https://')) {
+        showToast('กรุณาวาง Google Apps Script Web App URL ที่ขึ้นต้นด้วย https://', 'error');
+        return;
+      }
+
+      state.gsSync.syncing = true;
+      state.gsSync.lastError = '';
+      updateGsSyncUI();
+
+      try {
+        const ping = await gsFetchGet('ping', rawUrl, rawKey);
+        state.gsSync.url = rawUrl;
+        state.gsSync.key = rawKey;
+        state.gsSync.sheetName = ping.spreadsheetName || '';
+        state.gsSync.sheetUrl = ping.spreadsheetUrl || '';
+        state.gsSync.lastSyncAt = ping.serverTime || new Date().toISOString();
+        state.gsSync.hasPending = false;
+        state.gsSync.lastError = '';
+
+        localStorage.setItem('sp_gs_url', state.gsSync.url);
+        localStorage.setItem('sp_gs_key', state.gsSync.key);
+        localStorage.setItem('sp_gs_sheet_name', state.gsSync.sheetName);
+        localStorage.setItem('sp_gs_sheet_url', state.gsSync.sheetUrl);
+        localStorage.setItem('sp_gs_last_sync', state.gsSync.lastSyncAt);
+
+        state.gsSync.syncing = false;
+        updateGsSyncUI();
+        startGsPolling();
+        showToast(`เชื่อมต่อ Google Sheet "${state.gsSync.sheetName || 'สำเร็จ'}" เรียบร้อยแล้ว!`);
+
+        // Check whether sheet already has parts or is empty
+        const pulled = await gsFetchGet('pull');
+        if (Array.isArray(pulled.parts) && pulled.parts.length > 0) {
+          if (confirm(`พบข้อมูลอะไหล่ใน Google Sheet แล้ว ${pulled.parts.length} รายการ (ประวัติ ${pulled.transactions.length} รายการ)\nต้องการดึงข้อมูลจาก Google Sheet มาแสดงในเครื่องนี้เลยหรือไม่?\n(กด "ยกเลิก" หากต้องการเก็บข้อมูลในเครื่องแล้วกด "อัปโหลดทั้งหมดขึ้น Sheets" เอง)`)) {
+            await replaceAllInDB(pulled.parts, pulled.transactions || [], pulled.approvals || []);
+            renderAll();
+            showToast(`ดึงข้อมูล ${pulled.parts.length} รายการจาก Google Sheets เรียบร้อยแล้ว`);
+          }
+        } else if (state.parts.length > 0) {
+          if (confirm(`Google Sheet ยังว่างอยู่ — ต้องการอัปโหลดข้อมูลปัจจุบัน (${state.parts.length} รายการ พร้อมรูปภาพขึ้น Google Drive) ไปยัง Google Sheet ทันทีหรือไม่?`)) {
+            await pushAllToGoogleSheets(true);
+          }
+        }
+      } catch (err) {
+        state.gsSync.syncing = false;
+        state.gsSync.lastError = err.message || 'เชื่อมต่อไม่สำเร็จ';
+        updateGsSyncUI();
+        showToast(`เชื่อมต่อ Google Sheets ไม่สำเร็จ: ${state.gsSync.lastError}`, 'error');
+      }
+    }
+
+    async function pullFromGoogleSheets(silent = false) {
+      if (!state.gsSync.url) {
+        if (!silent) showToast('กรุณากรอก URL และกดเชื่อมต่อ Google Sheets ก่อน', 'warning');
+        return false;
+      }
+      if (state.gsSync.syncing) return false;
+      if (silent && isAnyModalOpen()) return false;
+
+      state.gsSync.syncing = true;
+      updateGsSyncUI();
+      try {
+        const data = await gsFetchGet('pull');
+        if (data.spreadsheetName) {
+          state.gsSync.sheetName = data.spreadsheetName;
+          localStorage.setItem('sp_gs_sheet_name', data.spreadsheetName);
+        }
+        if (data.spreadsheetUrl) {
+          state.gsSync.sheetUrl = data.spreadsheetUrl;
+          localStorage.setItem('sp_gs_sheet_url', data.spreadsheetUrl);
+        }
+        const remoteParts = Array.isArray(data.parts) ? data.parts : [];
+        const remoteTxs = Array.isArray(data.transactions) ? data.transactions : [];
+        const remoteApps = Array.isArray(data.approvals) ? data.approvals : [];
+
+        // Only overwrite local if remote is non-empty OR user manually triggered pull
+        if (remoteParts.length > 0 || remoteTxs.length > 0 || remoteApps.length > 0 || !silent) {
+          const prevHash = JSON.stringify({
+            p: state.parts.map((x) => [x.id, x.qty, x.updatedAt, x.photo]),
+            t: state.transactions.length,
+            a: state.approvals.map((x) => [x.id, x.status, x.decidedAt])
+          });
+          await replaceAllInDB(remoteParts, remoteTxs, remoteApps);
+          const nextHash = JSON.stringify({
+            p: state.parts.map((x) => [x.id, x.qty, x.updatedAt, x.photo]),
+            t: state.transactions.length,
+            a: state.approvals.map((x) => [x.id, x.status, x.decidedAt])
+          });
+          if (prevHash !== nextHash || !silent) {
+            renderAll();
+          }
+        }
+
+        state.gsSync.lastSyncAt = data.serverTime || new Date().toISOString();
+        state.gsSync.lastError = '';
+        state.gsSync.hasPending = false;
+        localStorage.setItem('sp_gs_last_sync', state.gsSync.lastSyncAt);
+        state.gsSync.syncing = false;
+        updateGsSyncUI();
+        if (!silent) showToast(`ดึงข้อมูลล่าสุดจาก Google Sheets แล้ว (${remoteParts.length} รายการ)`);
+        return true;
+      } catch (err) {
+        state.gsSync.syncing = false;
+        state.gsSync.lastError = err.message || 'ดึงข้อมูลไม่สำเร็จ';
+        updateGsSyncUI();
+        if (!silent) showToast(`ดึงข้อมูลจาก Google Sheets ไม่สำเร็จ: ${state.gsSync.lastError}`, 'error');
+        return false;
+      }
+    }
+
+    async function pushAllToGoogleSheets(skipConfirm = false) {
+      if (!state.gsSync.url) {
+        showToast('กรุณากรอก URL และกดเชื่อมต่อ Google Sheets ก่อน', 'warning');
+        return;
+      }
+      if (!skipConfirm && !confirm(`ยืนยันอัปโหลดข้อมูลทั้งหมดขึ้น Google Sheets (${state.parts.length} อะไหล่, ${state.transactions.length} ประวัติ, ${state.approvals.length} ใบขอเบิก)?\nรูปภาพที่แนบใหม่จะถูกอัปโหลดเก็บในโฟลเดอร์ Toray_Spare_Parts_Photos บน Google Drive อัตโนมัติ`)) {
+        return;
+      }
+
+      state.gsSync.syncing = true;
+      state.gsSync.lastError = '';
+      updateGsSyncUI();
+      showToast('กำลังอัปโหลดข้อมูลและรูปภาพขึ้น Google Sheets / Drive...', 'warning');
+
+      try {
+        const res = await gsFetchPost('pushAll', {
+          parts: state.parts,
+          transactions: state.transactions,
+          approvals: state.approvals,
+          settings: { managerName: state.managerName }
+        });
+
+        // Update local part photos to Google Drive URLs returned by Apps Script
+        if (Array.isArray(res.parts) && res.parts.length === state.parts.length) {
+          await replaceAllInDB(res.parts, state.transactions, state.approvals);
+          renderAll();
+        }
+
+        state.gsSync.lastSyncAt = res.serverTime || new Date().toISOString();
+        state.gsSync.hasPending = false;
+        state.gsSync.lastError = '';
+        localStorage.setItem('sp_gs_last_sync', state.gsSync.lastSyncAt);
+        state.gsSync.syncing = false;
+        updateGsSyncUI();
+        showToast(`อัปโหลดขึ้น Google Sheets สำเร็จ (${state.parts.length} อะไหล่, ${state.transactions.length} ประวัติ)`);
+      } catch (err) {
+        state.gsSync.syncing = false;
+        state.gsSync.hasPending = true;
+        state.gsSync.lastError = err.message || 'อัปโหลดไม่สำเร็จ';
+        updateGsSyncUI();
+        showToast(`อัปโหลดขึ้น Google Sheets ไม่สำเร็จ: ${state.gsSync.lastError}`, 'error');
+      }
+    }
+
+    async function syncMutationToSheets(action, payload) {
+      if (!state.gsSync.url || !state.gsSync.autoSync) return;
+      state.gsSync.syncing = true;
+      updateGsSyncUI();
+      try {
+        const res = await gsFetchPost(action, payload);
+        // If Apps Script uploaded a photo to Google Drive, update local record with the Drive thumbnail URL
+        if (res && res.part && res.part.id && res.part.photo && res.part.photo.startsWith('https://')) {
+          const pIdx = state.parts.findIndex((p) => p.id === res.part.id);
+          if (pIdx !== -1 && state.parts[pIdx].photo !== res.part.photo) {
+            state.parts[pIdx] = { ...state.parts[pIdx], photo: res.part.photo };
+            await savePartToDB(state.parts[pIdx]);
+          }
+        }
+        state.gsSync.lastSyncAt = (res && res.serverTime) || new Date().toISOString();
+        state.gsSync.hasPending = false;
+        state.gsSync.lastError = '';
+        localStorage.setItem('sp_gs_last_sync', state.gsSync.lastSyncAt);
+      } catch (err) {
+        state.gsSync.hasPending = true;
+        state.gsSync.lastError = err.message || 'ซิงก์ไม่สำเร็จ';
+        showToast('บันทึกในเครื่องแล้ว แต่ซิงก์ขึ้น Google Sheets ไม่สำเร็จ (กดอัปโหลดซ้ำได้ในแท็บ Google Sheets)', 'warning');
+      } finally {
+        state.gsSync.syncing = false;
+        updateGsSyncUI();
+      }
+    }
+
+    function disconnectGoogleSheets() {
+      if (!confirm('ยืนยันตัดการเชื่อมต่อ Google Sheets ในเครื่องนี้หรือไม่? (ข้อมูลใน Google Sheet และในเครื่องจะไม่ถูกลบ)')) return;
+      state.gsSync.url = '';
+      state.gsSync.key = '';
+      state.gsSync.sheetName = '';
+      state.gsSync.sheetUrl = '';
+      state.gsSync.hasPending = false;
+      state.gsSync.lastError = '';
+      localStorage.removeItem('sp_gs_url');
+      localStorage.removeItem('sp_gs_key');
+      localStorage.removeItem('sp_gs_sheet_name');
+      localStorage.removeItem('sp_gs_sheet_url');
+      localStorage.removeItem('sp_gs_last_sync');
+      if (gsPollTimer) { clearInterval(gsPollTimer); gsPollTimer = null; }
+      updateGsSyncUI();
+      showToast('ตัดการเชื่อมต่อ Google Sheets แล้ว (เปลี่ยนกลับเป็นโหมดเก็บข้อมูลในเครื่อง)', 'warning');
+    }
+
+    function startGsPolling() {
+      if (gsPollTimer) clearInterval(gsPollTimer);
+      if (!state.gsSync.url) return;
+      gsPollTimer = setInterval(() => {
+        if (state.gsSync.url && state.gsSync.autoSync && document.visibilityState === 'visible') {
+          pullFromGoogleSheets(true);
+        }
+      }, 30000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.gsSync.url && state.gsSync.autoSync) {
+        const now = Date.now();
+        if (now - gsLastVisibilityPull > 15000) {
+          gsLastVisibilityPull = now;
+          pullFromGoogleSheets(true);
+        }
+      }
+    });
+
+    function copyGsTeamShareLink() {
+      const link = buildGsTeamShareLink();
+      if (!link) return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(link).then(() => {
+          showToast('คัดลอกลิงก์เชื่อม Google Sheets อัตโนมัติสำหรับทีมช่างแล้ว!');
+        });
+      }
+    }
+
+    function getAppsScriptSourceText() {
+      const el = document.getElementById('appsScriptSource');
+      return el ? el.textContent.trim() : '';
+    }
+
+    function copyAppsScriptCode() {
+      const code = getAppsScriptSourceText();
+      if (!code) return;
+      const done = () => {
+        const btn = document.getElementById('btnCopyAppsScript');
+        if (btn) {
+          const orig = btn.innerHTML;
+          btn.innerHTML = '<span>✓ คัดลอกโค้ด Code.gs แล้ว!</span>';
+          setTimeout(() => { btn.innerHTML = orig; }, 2200);
+        }
+        showToast('คัดลอกโค้ด Apps Script (Code.gs) แล้ว นำไปวางใน Google Sheet ได้เลย');
+      };
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).then(done);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        done();
+      }
+    }
+
+    function downloadAppsScriptFile() {
+      const code = getAppsScriptSourceText();
+      if (!code) return;
+      downloadBlob(code, 'ToraySpareParts_Code.gs', 'text/plain;charset=utf-8;');
+      showToast('ดาวน์โหลดไฟล์ ToraySpareParts_Code.gs เรียบร้อยแล้ว');
+    }
+
+    // =========================================================================
     // 13. APP INITIALIZATION
     // =========================================================================
     async function initApp() {
       initStoreroomAssets();
+      const autoConnectedFromHash = parseAutoConnectHash();
       await openLocalDB();
 
       if (useFallbackStorage || !db) {
@@ -4403,9 +5044,574 @@
       }
 
       renderAll();
+      updateGsSyncUI();
+
+      if (state.gsSync.url) {
+        startGsPolling();
+        if (autoConnectedFromHash) {
+          showToast('เชื่อมต่อ Google Sheets ของแผนกอัตโนมัติแล้ว กำลังดึงข้อมูลล่าสุด...');
+        }
+        pullFromGoogleSheets(!autoConnectedFromHash);
+      }
     }
 
     initApp();
+  </script>
+  <script id="appsScriptSource" type="text/plain">
+/**
+ * ============================================================================
+ * 'TORAY' Engineering Spare Parts — Google Sheets & Google Drive Sync Backend
+ * ============================================================================
+ * วิธีติดตั้ง (ใช้เวลา ~3 นาที, ฟรี 100%):
+ * 1. สร้าง Google Sheet ใหม่ (เช่น "Toray Spare Parts Database")
+ * 2. เมนูด้านบนเลือก: ส่วนขยาย (Extensions) -> Apps Script
+ * 3. ลบโค้ดเดิมทั้งหมด แล้ววางโค้ดไฟล์นี้ลงไป -> กดบันทึก (Ctrl+S)
+ * 4. กดปุ่ม "ทำให้ใช้งานได้" (Deploy) -> "การทำให้ใช้งานได้รายการใหม่" (New deployment)
+ *    - ประเภท (Type): เว็บแอป (Web app)
+ *    - ดำเนินการในฐานะ (Execute as): ฉัน (Me)
+ *    - ผู้ที่มีสิทธิ์เข้าถึง (Who has access): ทุกคน (Anyone)
+ * 5. กด "ทำให้ใช้งานได้" -> อนุญาตสิทธิ์ (Authorize access) -> คัดลอก "URL ของเว็บแอป"
+ * 6. นำ URL ไปวางในหน้า "Google Sheets & สำรอง" ของ Web App แล้วกดเชื่อมต่อได้เลย!
+ * ============================================================================
+ */
+
+// (ไม่บังคับ) ตั้งรหัสลับสำหรับเชื่อมต่อ หากตั้งค่าไว้ต้องกรอกรหัสเดียวกันในหน้า Web App
+const SYNC_SECRET_KEY = '';
+
+// ชื่อโฟลเดอร์ใน Google Drive สำหรับเก็บรูปภาพอะไหล่
+const PHOTO_FOLDER_NAME = 'Toray_Spare_Parts_Photos';
+
+const SHEET_SCHEMAS = {
+  Parts: [
+    'id', 'code', 'name', 'category', 'spec',
+    'rackId', 'tier', 'location', 'machine', 'unit',
+    'unitPrice', 'qty', 'minStock', 'maxStock', 'stockStatus',
+    'notes', 'photoUrl', 'photoPreview', 'updatedAt'
+  ],
+  Transactions: [
+    'id', 'timestamp', 'type', 'partId', 'partCode',
+    'partName', 'qty', 'unit', 'unitPrice', 'totalCost',
+    'beforeQty', 'afterQty', 'machine', 'operator', 'approvedBy',
+    'requestCode', 'ref', 'note'
+  ],
+  Approvals: [
+    'id', 'reqCode', 'status', 'urgency', 'partId',
+    'partCode', 'partName', 'qty', 'unit', 'unitPrice',
+    'totalCost', 'machine', 'location', 'requester', 'ref',
+    'note', 'requestedAt', 'decidedAt', 'decidedBy', 'rejectReason'
+  ],
+  Settings: ['key', 'value', 'updatedAt']
+};
+
+/**
+ * เพิ่มเมนู 'TORAY Spare Parts' บนแถบเมนูของ Google Sheets
+ */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu("'TORAY' Spare Parts")
+    .addItem('สร้าง / จัดรูปแบบชีตเริ่มต้น (Setup Sheets)', 'setupSheets')
+    .addToUi();
+}
+
+/**
+ * สร้างทั้ง 4 ชีตพร้อมหัวตารางสีน้ำเงิน Toray
+ */
+function setupSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(SHEET_SCHEMAS).forEach(function (name) {
+    ensureSheet_(ss, name);
+  });
+  return { ok: true, spreadsheetName: ss.getName(), url: ss.getUrl() };
+}
+
+function ensureSheet_(ss, name) {
+  let sheet = ss.getSheetByName(name);
+  const headers = SHEET_SCHEMAS[name];
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    const headerRange = sheet.getRange(1, 1, 1, headers.length);
+    headerRange.setBackground('#0E3EAB');
+    headerRange.setFontColor('#FFFFFF');
+    headerRange.setFontWeight('bold');
+    headerRange.setHorizontalAlignment('center');
+    sheet.setFrozenRows(1);
+    if (name === 'Parts') {
+      sheet.setColumnWidth(2, 130);
+      sheet.setColumnWidth(3, 240);
+      sheet.setColumnWidth(18, 90); // photoPreview
+    }
+  }
+  return sheet;
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function verifyKey_(key) {
+  if (!SYNC_SECRET_KEY) return true;
+  return String(key || '').trim() === String(SYNC_SECRET_KEY).trim();
+}
+
+/**
+ * GET: ใช้สำหรับ ping ทดสอบเชื่อมต่อ และ pull ดึงข้อมูลทั้งหมด
+ */
+function doGet(e) {
+  try {
+    const params = (e && e.parameter) ? e.parameter : {};
+    if (!verifyKey_(params.key)) {
+      return jsonResponse_({ ok: false, error: 'รหัสเชื่อมต่อ (Sync Key) ไม่ถูกต้อง' });
+    }
+
+    const action = params.action || 'pull';
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (action === 'ping') {
+      setupSheets();
+      return jsonResponse_({
+        ok: true,
+        app: 'Toray Engineering Spare Parts Sync',
+        spreadsheetName: ss.getName(),
+        spreadsheetUrl: ss.getUrl(),
+        serverTime: new Date().toISOString()
+      });
+    }
+
+    if (action === 'pull') {
+      const data = readAllData_(ss);
+      return jsonResponse_({
+        ok: true,
+        spreadsheetName: ss.getName(),
+        spreadsheetUrl: ss.getUrl(),
+        parts: data.parts,
+        transactions: data.transactions,
+        approvals: data.approvals,
+        settings: data.settings,
+        serverTime: new Date().toISOString()
+      });
+    }
+
+    return jsonResponse_({ ok: false, error: 'Unknown GET action: ' + action });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+/**
+ * POST: ใช้สำหรับบันทึก / แก้ไข / ลบ / ซิงก์ข้อมูลทั้งหมด (รองรับ LockService กันข้อมูลชนกัน)
+ */
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) {
+    return jsonResponse_({ ok: false, error: 'ระบบกำลังบันทึกข้อมูลจากเครื่องอื่น กรุณาลองใหม่อีกครั้ง' });
+  }
+
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    const body = JSON.parse(raw);
+
+    if (!verifyKey_(body.key)) {
+      return jsonResponse_({ ok: false, error: 'รหัสเชื่อมต่อ (Sync Key) ไม่ถูกต้อง' });
+    }
+
+    const action = body.action || '';
+    const payload = body.payload || {};
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (action === 'upsertPart') {
+      const savedPart = upsertPart_(ss, payload.part);
+      return jsonResponse_({ ok: true, part: savedPart, serverTime: new Date().toISOString() });
+    }
+
+    if (action === 'deletePart') {
+      deleteById_(ensureSheet_(ss, 'Parts'), payload.partId);
+      return jsonResponse_({ ok: true, partId: payload.partId, serverTime: new Date().toISOString() });
+    }
+
+    if (action === 'addTransaction') {
+      if (payload.transaction) {
+        upsertRowById_(ensureSheet_(ss, 'Transactions'), 'Transactions', transactionToRow_(payload.transaction));
+      }
+      let savedPart = null;
+      if (payload.part) {
+        savedPart = upsertPart_(ss, payload.part);
+      }
+      return jsonResponse_({ ok: true, part: savedPart, serverTime: new Date().toISOString() });
+    }
+
+    if (action === 'upsertApproval') {
+      if (payload.approval) {
+        upsertRowById_(ensureSheet_(ss, 'Approvals'), 'Approvals', approvalToRow_(payload.approval));
+      }
+      if (payload.transaction) {
+        upsertRowById_(ensureSheet_(ss, 'Transactions'), 'Transactions', transactionToRow_(payload.transaction));
+      }
+      let savedPart = null;
+      if (payload.part) {
+        savedPart = upsertPart_(ss, payload.part);
+      }
+      return jsonResponse_({ ok: true, part: savedPart, serverTime: new Date().toISOString() });
+    }
+
+    if (action === 'saveSettings') {
+      saveSettings_(ss, payload.settings || {});
+      return jsonResponse_({ ok: true, serverTime: new Date().toISOString() });
+    }
+
+    if (action === 'pushAll') {
+      const partsIn = Array.isArray(payload.parts) ? payload.parts : [];
+      const txsIn = Array.isArray(payload.transactions) ? payload.transactions : [];
+      const approvalsIn = Array.isArray(payload.approvals) ? payload.approvals : [];
+
+      const processedParts = partsIn.map(function (p) {
+        return preparePartWithDrivePhoto_(p);
+      });
+
+      replaceSheetRows_(ensureSheet_(ss, 'Parts'), 'Parts', processedParts.map(partToRow_));
+      replaceSheetRows_(ensureSheet_(ss, 'Transactions'), 'Transactions', txsIn.map(transactionToRow_));
+      replaceSheetRows_(ensureSheet_(ss, 'Approvals'), 'Approvals', approvalsIn.map(approvalToRow_));
+
+      if (payload.settings) {
+        saveSettings_(ss, payload.settings);
+      }
+      saveSettings_(ss, { lastPushAt: new Date().toISOString() });
+
+      return jsonResponse_({
+        ok: true,
+        counts: {
+          parts: processedParts.length,
+          transactions: txsIn.length,
+          approvals: approvalsIn.length
+        },
+        parts: processedParts,
+        serverTime: new Date().toISOString()
+      });
+    }
+
+    return jsonResponse_({ ok: false, error: 'Unknown POST action: ' + action });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err && err.message ? err.message : err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ============================================================================
+// GOOGLE DRIVE PHOTO STORAGE
+// ============================================================================
+function getPhotoFolder_() {
+  const folders = DriveApp.getFoldersByName(PHOTO_FOLDER_NAME);
+  if (folders.hasNext()) return folders.next();
+  return DriveApp.createFolder(PHOTO_FOLDER_NAME);
+}
+
+function uploadDataUrlToDrive_(dataUrl, partCode, partId) {
+  if (!dataUrl || typeof dataUrl !== 'string') return '';
+  // หากเป็นลิงก์ URL อยู่แล้ว ไม่ต้องอัปโหลดซ้ำ
+  if (dataUrl.indexOf('http://') === 0 || dataUrl.indexOf('https://') === 0) {
+    return dataUrl;
+  }
+  if (dataUrl.indexOf('data:image/') !== 0) {
+    return dataUrl;
+  }
+
+  try {
+    const commaIdx = dataUrl.indexOf(',');
+    if (commaIdx === -1) return '';
+    const meta = dataUrl.substring(5, commaIdx); // e.g. image/jpeg;base64
+    const mimeType = meta.split(';')[0] || 'image/jpeg';
+    const ext = mimeType.indexOf('png') !== -1 ? 'png' : (mimeType.indexOf('webp') !== -1 ? 'webp' : 'jpg');
+    const b64 = dataUrl.substring(commaIdx + 1);
+    const bytes = Utilities.base64Decode(b64);
+    const safeCode = String(partCode || partId || 'part').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const fileName = safeCode + '_' + Date.now() + '.' + ext;
+
+    const folder = getPhotoFolder_();
+    const blob = Utilities.newBlob(bytes, mimeType, fileName);
+    const file = folder.createFile(blob);
+
+    try {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (shareErr) {
+      // กรณีองค์กรจำกัดสิทธิ์ ANYONE_WITH_LINK ให้ลอง DOMAIN_WITH_LINK
+      try {
+        file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW);
+      } catch (e2) {
+        // คงสิทธิ์เริ่มต้นของโฟลเดอร์
+      }
+    }
+
+    return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w800';
+  } catch (err) {
+    // Fallback: หากอัปโหลด Drive ไม่ได้ แต่ภาพขนาดเล็กกว่า 48,000 ตัวอักษร ให้เก็บในเซลล์ได้
+    if (dataUrl.length <= 48000) return dataUrl;
+    return '';
+  }
+}
+
+function preparePartWithDrivePhoto_(part) {
+  const copy = Object.assign({}, part);
+  if (copy.photo && typeof copy.photo === 'string' && copy.photo.indexOf('data:image/') === 0) {
+    copy.photo = uploadDataUrlToDrive_(copy.photo, copy.code, copy.id);
+  }
+  return copy;
+}
+
+// ============================================================================
+// ROW SERIALIZATION & SHEET HELPERS
+// ============================================================================
+function computeStockStatusLabel_(part) {
+  const qty = Number(part.qty) || 0;
+  const minS = Number(part.minStock) || 0;
+  const maxS = Number(part.maxStock) || 0;
+  if (qty <= 0) return 'หมดสต็อก';
+  if (qty <= minS) return 'ต่ำกว่า Min';
+  if (maxS > 0 && qty > maxS) return 'เกิน Max';
+  return 'ปกติ';
+}
+
+function partToRow_(part) {
+  const photoUrl = String(part.photo || '');
+  const previewFormula = photoUrl.indexOf('http') === 0
+    ? '=IMAGE("' + photoUrl.replace(/"/g, '') + '")'
+    : '';
+  return [
+    String(part.id || ''),
+    String(part.code || ''),
+    String(part.name || ''),
+    String(part.category || ''),
+    String(part.spec || ''),
+    String(part.rackId || 'A-01'),
+    Number(part.tier) || 2,
+    String(part.location || ''),
+    String(part.machine || ''),
+    String(part.unit || 'ชิ้น'),
+    Number(part.unitPrice) || 0,
+    Number(part.qty) || 0,
+    Number(part.minStock) || 0,
+    Number(part.maxStock) || 0,
+    computeStockStatusLabel_(part),
+    String(part.notes || ''),
+    photoUrl,
+    previewFormula,
+    String(part.updatedAt || new Date().toISOString())
+  ];
+}
+
+function transactionToRow_(tx) {
+  return [
+    String(tx.id || ''),
+    String(tx.timestamp || new Date().toISOString()),
+    String(tx.type || 'OUT'),
+    String(tx.partId || ''),
+    String(tx.partCode || ''),
+    String(tx.partName || ''),
+    Number(tx.qty) || 0,
+    String(tx.unit || 'ชิ้น'),
+    Number(tx.unitPrice) || 0,
+    Number(tx.totalCost) || 0,
+    Number(tx.beforeQty) || 0,
+    Number(tx.afterQty) || 0,
+    String(tx.machine || ''),
+    String(tx.operator || ''),
+    String(tx.approvedBy || ''),
+    String(tx.requestCode || ''),
+    String(tx.ref || ''),
+    String(tx.note || '')
+  ];
+}
+
+function approvalToRow_(req) {
+  return [
+    String(req.id || ''),
+    String(req.reqCode || ''),
+    String(req.status || 'PENDING'),
+    String(req.urgency || 'normal'),
+    String(req.partId || ''),
+    String(req.partCode || ''),
+    String(req.partName || ''),
+    Number(req.qty) || 0,
+    String(req.unit || 'ชิ้น'),
+    Number(req.unitPrice) || 0,
+    Number(req.totalCost) || 0,
+    String(req.machine || ''),
+    String(req.location || ''),
+    String(req.requester || ''),
+    String(req.ref || ''),
+    String(req.note || ''),
+    String(req.requestedAt || new Date().toISOString()),
+    req.decidedAt ? String(req.decidedAt) : '',
+    String(req.decidedBy || ''),
+    String(req.rejectReason || '')
+  ];
+}
+
+function upsertPart_(ss, part) {
+  const prepared = preparePartWithDrivePhoto_(part);
+  const sheet = ensureSheet_(ss, 'Parts');
+  const rowIdx = upsertRowById_(sheet, 'Parts', partToRow_(prepared));
+  if (prepared.photo && prepared.photo.indexOf('http') === 0) {
+    try { sheet.setRowHeight(rowIdx, 56); } catch (e) {}
+  }
+  return prepared;
+}
+
+function upsertRowById_(sheet, schemaName, rowValues) {
+  const id = String(rowValues[0] || '');
+  const lastRow = sheet.getLastRow();
+  if (lastRow >= 2 && id) {
+    const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === id) {
+        const targetRow = i + 2;
+        sheet.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);
+        return targetRow;
+      }
+    }
+  }
+  const newRow = Math.max(2, lastRow + 1);
+  sheet.getRange(newRow, 1, 1, rowValues.length).setValues([rowValues]);
+  return newRow;
+}
+
+function deleteById_(sheet, id) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2 || !id) return false;
+  const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (let i = ids.length - 1; i >= 0; i--) {
+    if (String(ids[i][0]) === String(id)) {
+      sheet.deleteRow(i + 2);
+      return true;
+    }
+  }
+  return false;
+}
+
+function replaceSheetRows_(sheet, schemaName, rows) {
+  const headers = SHEET_SCHEMAS[schemaName];
+  const lastRow = sheet.getLastRow();
+  if (lastRow >= 2) {
+    sheet.getRange(2, 1, lastRow - 1, headers.length).clearContent();
+  }
+  if (rows.length > 0) {
+    sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
+    if (schemaName === 'Parts') {
+      try { sheet.setRowHeights(2, rows.length, 52); } catch (e) {}
+    }
+  }
+}
+
+function saveSettings_(ss, settingsObj) {
+  const sheet = ensureSheet_(ss, 'Settings');
+  const now = new Date().toISOString();
+  Object.keys(settingsObj).forEach(function (k) {
+    upsertRowById_(sheet, 'Settings', [String(k), String(settingsObj[k] == null ? '' : settingsObj[k]), now]);
+  });
+}
+
+function readAllData_(ss) {
+  const partsSheet = ensureSheet_(ss, 'Parts');
+  const txSheet = ensureSheet_(ss, 'Transactions');
+  const appSheet = ensureSheet_(ss, 'Approvals');
+  const setSheet = ensureSheet_(ss, 'Settings');
+
+  const parts = readRows_(partsSheet, SHEET_SCHEMAS.Parts.length).map(function (r) {
+    return {
+      id: String(r[0] || ''),
+      code: String(r[1] || ''),
+      name: String(r[2] || ''),
+      category: String(r[3] || 'อื่นๆ'),
+      spec: String(r[4] || ''),
+      rackId: String(r[5] || 'A-01'),
+      tier: Number(r[6]) || 2,
+      location: String(r[7] || ''),
+      machine: String(r[8] || ''),
+      unit: String(r[9] || 'ชิ้น'),
+      unitPrice: Number(r[10]) || 0,
+      qty: Number(r[11]) || 0,
+      minStock: Number(r[12]) || 0,
+      maxStock: Number(r[13]) || 0,
+      notes: String(r[15] || ''),
+      photo: String(r[16] || ''),
+      updatedAt: toIsoString_(r[18])
+    };
+  }).filter(function (p) { return Boolean(p.id); });
+
+  const transactions = readRows_(txSheet, SHEET_SCHEMAS.Transactions.length).map(function (r) {
+    return {
+      id: String(r[0] || ''),
+      timestamp: toIsoString_(r[1]),
+      type: String(r[2] || 'OUT'),
+      partId: String(r[3] || ''),
+      partCode: String(r[4] || ''),
+      partName: String(r[5] || ''),
+      qty: Number(r[6]) || 0,
+      unit: String(r[7] || 'ชิ้น'),
+      unitPrice: Number(r[8]) || 0,
+      totalCost: Number(r[9]) || 0,
+      beforeQty: Number(r[10]) || 0,
+      afterQty: Number(r[11]) || 0,
+      machine: String(r[12] || ''),
+      operator: String(r[13] || ''),
+      approvedBy: String(r[14] || ''),
+      requestCode: String(r[15] || ''),
+      ref: String(r[16] || ''),
+      note: String(r[17] || '')
+    };
+  }).filter(function (t) { return Boolean(t.id); });
+
+  const approvals = readRows_(appSheet, SHEET_SCHEMAS.Approvals.length).map(function (r) {
+    return {
+      id: String(r[0] || ''),
+      reqCode: String(r[1] || ''),
+      status: String(r[2] || 'PENDING'),
+      urgency: String(r[3] || 'normal'),
+      partId: String(r[4] || ''),
+      partCode: String(r[5] || ''),
+      partName: String(r[6] || ''),
+      qty: Number(r[7]) || 0,
+      unit: String(r[8] || 'ชิ้น'),
+      unitPrice: Number(r[9]) || 0,
+      totalCost: Number(r[10]) || 0,
+      machine: String(r[11] || ''),
+      location: String(r[12] || ''),
+      requester: String(r[13] || ''),
+      ref: String(r[14] || ''),
+      note: String(r[15] || ''),
+      requestedAt: toIsoString_(r[16]),
+      decidedAt: r[17] ? toIsoString_(r[17]) : null,
+      decidedBy: String(r[18] || ''),
+      rejectReason: String(r[19] || '')
+    };
+  }).filter(function (a) { return Boolean(a.id); });
+
+  const settings = {};
+  readRows_(setSheet, SHEET_SCHEMAS.Settings.length).forEach(function (r) {
+    if (r[0]) settings[String(r[0])] = String(r[1] || '');
+  });
+
+  return { parts: parts, transactions: transactions, approvals: approvals, settings: settings };
+}
+
+function readRows_(sheet, colCount) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  return sheet.getRange(2, 1, lastRow - 1, colCount).getValues();
+}
+
+function toIsoString_(val) {
+  if (!val) return new Date().toISOString();
+  if (Object.prototype.toString.call(val) === '[object Date]') {
+    return val.toISOString();
+  }
+  return String(val);
+}
+
   </script>
 </body>
 </html>
