@@ -40,7 +40,8 @@ const SHEET_SCHEMAS = {
     'totalCost', 'machine', 'location', 'requester', 'ref',
     'note', 'requestedAt', 'decidedAt', 'decidedBy', 'rejectReason'
   ],
-  Settings: ['key', 'value', 'updatedAt']
+  Settings: ['key', 'value', 'updatedAt'],
+  Users: ['id', 'username', 'name', 'role', 'pin', 'department', 'active', 'updatedAt']
 };
 
 /**
@@ -132,6 +133,7 @@ function doGet(e) {
         transactions: data.transactions,
         approvals: data.approvals,
         settings: data.settings,
+        users: data.users,
         serverTime: new Date().toISOString()
       });
     }
@@ -200,7 +202,22 @@ function doPost(e) {
 
     if (action === 'saveSettings') {
       saveSettings_(ss, payload.settings || {});
+      if (payload.settings && payload.settings.usersJson) {
+        try {
+          const parsedUsers = JSON.parse(payload.settings.usersJson);
+          if (Array.isArray(parsedUsers)) {
+            replaceSheetRows_(ensureSheet_(ss, 'Users'), 'Users', parsedUsers.map(userToRow_));
+          }
+        } catch (uErr) {}
+      }
       return jsonResponse_({ ok: true, serverTime: new Date().toISOString() });
+    }
+
+    if (action === 'saveUsers') {
+      const usersIn = Array.isArray(payload.users) ? payload.users : [];
+      replaceSheetRows_(ensureSheet_(ss, 'Users'), 'Users', usersIn.map(userToRow_));
+      saveSettings_(ss, { usersJson: JSON.stringify(usersIn) });
+      return jsonResponse_({ ok: true, count: usersIn.length, serverTime: new Date().toISOString() });
     }
 
     if (action === 'pushAll') {
@@ -216,6 +233,10 @@ function doPost(e) {
       replaceSheetRows_(ensureSheet_(ss, 'Transactions'), 'Transactions', txsIn.map(transactionToRow_));
       replaceSheetRows_(ensureSheet_(ss, 'Approvals'), 'Approvals', approvalsIn.map(approvalToRow_));
 
+      if (Array.isArray(payload.users) && payload.users.length > 0) {
+        replaceSheetRows_(ensureSheet_(ss, 'Users'), 'Users', payload.users.map(userToRow_));
+        saveSettings_(ss, { usersJson: JSON.stringify(payload.users) });
+      }
       if (payload.settings) {
         saveSettings_(ss, payload.settings);
       }
@@ -535,7 +556,34 @@ function readAllData_(ss) {
     if (r[0]) settings[String(r[0])] = String(r[1] || '');
   });
 
-  return { parts: parts, transactions: transactions, approvals: approvals, settings: settings };
+  const userSheet = ensureSheet_(ss, 'Users');
+  const users = readRows_(userSheet, SHEET_SCHEMAS.Users.length).map(function (r) {
+    return {
+      id: String(r[0] || ''),
+      username: String(r[1] || ''),
+      name: String(r[2] || ''),
+      role: String(r[3] || 'REQUESTER').toUpperCase(),
+      pin: String(r[4] || ''),
+      department: String(r[5] || ''),
+      active: r[6] === true || String(r[6] || '').toUpperCase() === 'TRUE' || String(r[6] || '') === '1',
+      updatedAt: toIsoString_(r[7])
+    };
+  }).filter(function (u) { return Boolean(u.id && u.username); });
+
+  return { parts: parts, transactions: transactions, approvals: approvals, settings: settings, users: users };
+}
+
+function userToRow_(u) {
+  return [
+    String(u.id || ''),
+    String(u.username || '').trim().toLowerCase(),
+    String(u.name || ''),
+    String(u.role || 'REQUESTER').toUpperCase(),
+    String(u.pin || ''),
+    String(u.department || ''),
+    u.active === false ? 'FALSE' : 'TRUE',
+    String(u.updatedAt || new Date().toISOString())
+  ];
 }
 
 function readRows_(sheet, colCount) {

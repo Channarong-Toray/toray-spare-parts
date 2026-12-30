@@ -450,18 +450,24 @@
               </svg>
               <span>กราฟสรุป</span>
             </button>
-            <button id="btnManagerRole" type="button" onclick="toggleManagerAuthClick()" class="toray-glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5" title="เข้าสู่โหมดผู้จัดการแผนกเพื่ออนุมัติการเบิก">
+            <button id="btnManageUsers" type="button" onclick="openUserManageModal()" class="hidden toray-glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold items-center gap-1.5" title="เพิ่ม/แก้ไขรายชื่อผู้ใช้และสิทธิ์ (เฉพาะผู้จัดการแผนก)">
+              <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <span class="hidden md:inline">จัดการผู้ใช้</span>
+            </button>
+            <button id="btnManagerRole" type="button" onclick="openUserLoginModal()" class="toray-glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5" title="เข้าสู่ระบบ / สลับผู้ใช้งาน (ช่าง, Admin คลัง, ผู้จัดการแผนก)">
               <span id="roleDot" class="w-2 h-2 rounded-full bg-sky-300"></span>
-              <span id="roleLabel" class="hidden lg:inline">โหมดช่าง (ล็อกอนุมัติ)</span>
-              <span id="roleLabelShort" class="lg:hidden">ช่าง</span>
+              <span id="roleLabel" class="hidden lg:inline">เข้าสู่ระบบ (โหมดดู/เบิก)</span>
+              <span id="roleLabelShort" class="lg:hidden">เข้าสู่ระบบ</span>
             </button>
             <button id="btnQuickTx" type="button" onclick="openTxModal(null, 'OUT')" class="toray-glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
               </svg>
-              <span class="hidden sm:inline">ขอเบิก-รับเข้า</span>
+              <span id="btnQuickTxLabel" class="hidden sm:inline">ขอเบิกอะไหล่</span>
             </button>
-            <button id="btnAddPart" type="button" onclick="openPartModal(null)" class="toray-white-cta px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <button id="btnAddPart" type="button" onclick="openPartModal(null)" class="hidden toray-white-cta px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold items-center gap-1.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
               </svg>
@@ -707,7 +713,7 @@
                 <h3 id="inspectorTitle" class="text-sm font-bold mt-1 truncate">แถวหน้า ช่อง 1 (ซ้ายสุด)</h3>
                 <p id="inspectorSub" class="text-xs text-[var(--muted-foreground)]">เลือกชั้นวางบนผังเพื่อดูรูปอะไหล่ในแต่ละระดับชั้น</p>
               </div>
-              <button type="button" onclick="openPartModalWithRack(state.selectedRackId)" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-semibold shrink-0">+ ใส่ชั้นนี้</button>
+              <button id="btnAddPartToRack" type="button" onclick="openPartModalWithRack(state.selectedRackId)" class="hidden btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-semibold shrink-0">+ ใส่ชั้นนี้</button>
             </div>
 
             <!-- 4-Tier Visual Steel Shelf Diagram -->
@@ -721,9 +727,9 @@
         <!-- Manager Authorization & Filter Bar -->
         <div class="surface-card rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-            <span id="mgrStatusPill" class="px-2.5 py-1 rounded-full text-xs font-semibold badge-muted">🔒 โหมดช่าง (ต้องใส่ PIN ผู้จัดการเพื่ออนุมัติ)</span>
-            <button id="btnMgrAuthAction" type="button" onclick="toggleManagerAuthClick()" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">ปลดล็อกสิทธิ์ผู้จัดการแผนก</button>
-            <button type="button" onclick="openManagerSettingsModal()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">ตั้งชื่อผู้จัดการ / เปลี่ยน PIN</button>
+            <span id="mgrStatusPill" class="px-2.5 py-1 rounded-full text-xs font-semibold badge-muted">🔒 ยังไม่ได้เข้าสู่ระบบ (ต้องใช้สิทธิ์ผู้จัดการแผนกเพื่ออนุมัติ)</span>
+            <button id="btnMgrAuthAction" type="button" onclick="openUserLoginModal('MANAGER')" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">เข้าสู่ระบบ / สลับผู้ใช้</button>
+            <button id="btnApprovalsManageUsers" type="button" onclick="openUserManageModal()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">👥 จัดการผู้ใช้งาน &amp; สิทธิ์</button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="approvalStatusFilter" onchange="renderApprovals()" class="input-field rounded-lg px-2.5 py-1.5 text-xs">
@@ -1056,7 +1062,7 @@
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                   <span>สำรองข้อมูลทั้งหมด (.json)</span>
                 </button>
-                <label class="btn-secondary px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                <label id="btnImportJsonLabel" class="hidden btn-secondary px-4 py-2 rounded-lg text-xs font-semibold items-center gap-1.5 cursor-pointer">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                   <span>นำเข้าไฟล์สำรอง (.json)</span>
                   <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" onchange="handleImportJSON(event)" />
@@ -1074,7 +1080,15 @@
             </div>
 
             <div class="space-y-2.5 pt-2 border-t border-[var(--border)]">
-              <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">จัดการข้อมูลเริ่มต้น</div>
+              <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">สิทธิ์ผู้ใช้งาน (RBAC 3 ระดับ)</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openUserManageModal()" class="btn-primary px-3.5 py-2 rounded-lg text-xs font-semibold">👥 จัดการรายชื่อผู้ใช้ &amp; กำหนดสิทธิ์</button>
+                <span id="backupUserCountBadge" class="text-xs text-[var(--muted-foreground)]">กำลังโหลด...</span>
+              </div>
+            </div>
+
+            <div id="mgrOnlyDataTools" class="hidden space-y-2.5 pt-2 border-t border-[var(--border)]">
+              <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">จัดการข้อมูลเริ่มต้น (เฉพาะผู้จัดการแผนก)</div>
               <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="confirmResetDemo()" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium">โหลดข้อมูลตัวอย่าง 6 รายการใหม่</button>
                 <button type="button" onclick="confirmClearAll()" class="btn-out px-3 py-2 rounded-lg text-xs font-medium">ล้างข้อมูลทั้งหมด (เริ่มคลังเปล่า)</button>
@@ -1454,6 +1468,136 @@
     </div>
   </div>
 
+  <!-- MODAL 2E: USER LOGIN & ROLE SWITCHER (3-LEVEL RBAC) -->
+  <div id="userLoginModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="surface-card rounded-2xl w-full max-w-md shadow-2xl animate-in overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between" style="background: linear-gradient(125deg, #07266B 0%, #0E3EAB 60%, #1C54E6 100%); color: #fff;">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold">🔐 เข้าสู่ระบบ / สลับผู้ใช้งาน</h2>
+          <p id="loginModalReason" class="text-[11px] text-sky-100 mt-0.5">เลือกชื่อผู้ใช้และกรอกรหัส PIN เพื่อใช้งานตามสิทธิ์ที่ได้รับ</p>
+        </div>
+        <button type="button" onclick="closeUserLoginModal()" class="p-1 rounded-lg text-white/80 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="submitUserLogin(event)" class="p-5 space-y-4">
+        <div id="currentLoggedUserBox" class="hidden rounded-xl p-3 surface-subtle border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="text-[var(--muted-foreground)]">กำลังใช้งานในชื่อ:</div>
+            <div id="currentLoggedUserName" class="font-bold truncate mt-0.5"></div>
+          </div>
+          <button type="button" onclick="logoutCurrentUser()" class="btn-out px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">ออกจากระบบ</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="loginUserSelect" class="block text-xs font-semibold">เลือกบัญชีผู้ใช้งาน</label>
+          <select id="loginUserSelect" onchange="updateLoginRoleHint()" class="input-field w-full rounded-xl px-3 py-2.5 text-sm font-medium"></select>
+        </div>
+
+        <div id="loginRolePermBox" class="rounded-xl p-3 surface-subtle border border-[var(--border)] text-xs space-y-1"></div>
+
+        <div class="space-y-1.5">
+          <label for="loginPinInput" class="block text-xs font-semibold">รหัส PIN ประจำตัว <span style="color: var(--error);">*</span></label>
+          <input id="loginPinInput" type="password" inputmode="numeric" maxlength="8" required placeholder="กรอกรหัส PIN (4–8 หลัก)" class="input-field w-full rounded-xl px-3.5 py-2.5 text-center text-lg font-mono tracking-widest" />
+          <p id="loginDefaultPinHint" class="text-[11px] text-[var(--muted-foreground)]">รหัสเริ่มต้น: ผู้จัดการ <code class="font-mono font-bold">1234</code> · Admin คลัง <code class="font-mono font-bold">2222</code> · ช่าง <code class="font-mono font-bold">1111</code></p>
+        </div>
+
+        <div id="loginErrorBox" class="hidden p-2.5 rounded-lg text-xs font-medium badge-error"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeUserLoginModal()" class="btn-secondary px-4 py-2 rounded-xl text-xs font-semibold">ยกเลิก</button>
+          <button type="submit" class="btn-primary px-5 py-2 rounded-xl text-xs font-semibold">เข้าสู่ระบบ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2F: USER & PERMISSION MANAGEMENT (MANAGER ONLY) -->
+  <div id="userManageModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="surface-card rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl animate-in overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2" style="background: linear-gradient(125deg, #07266B 0%, #0E3EAB 60%, #1C54E6 100%); color: #fff;">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold">👥 จัดการรายชื่อผู้ใช้งาน &amp; กำหนดสิทธิ์ (3 ระดับ)</h2>
+          <p class="text-[11px] text-sky-100 mt-0.5">เพิ่ม/แก้ไขรายชื่อช่าง Admin คลัง และผู้จัดการแผนก — ซิงก์ลง Google Sheets อัตโนมัติทุกเครื่อง</p>
+        </div>
+        <button type="button" onclick="closeUserManageModal()" class="p-1 rounded-lg text-white/80 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto p-4 sm:p-5 space-y-4">
+        <!-- Role Legend -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="rounded-xl p-2.5 surface-subtle border border-[var(--border)]">
+            <span class="px-2 py-0.5 rounded-full font-semibold badge-info">ช่างซ่อมบำรุง</span>
+            <p class="text-[11px] text-[var(--muted-foreground)] mt-1">ดูสต็อก แผนผัง 3D และ <strong>ส่งใบขอเบิกได้อย่างเดียว</strong> (แก้ไข/รับเข้าไม่ได้)</p>
+          </div>
+          <div class="rounded-xl p-2.5 surface-subtle border border-[var(--border)]">
+            <span class="px-2 py-0.5 rounded-full font-semibold badge-warning">Admin คลังอะไหล่</span>
+            <p class="text-[11px] text-[var(--muted-foreground)] mt-1"><strong>เพิ่ม/แก้ไข/ลบอะไหล่ ย้ายชั้นวาง แนบรูป รับเข้า</strong> (อนุมัติเบิกไม่ได้)</p>
+          </div>
+          <div class="rounded-xl p-2.5 surface-subtle border border-[var(--border)]">
+            <span class="px-2 py-0.5 rounded-full font-semibold badge-success">ผู้จัดการแผนก</span>
+            <p class="text-[11px] text-[var(--muted-foreground)] mt-1"><strong>สิทธิ์สูงสุดทั้งหมด</strong> + อนุมัติ/ปฏิเสธใบเบิก + จัดการผู้ใช้งาน</p>
+          </div>
+        </div>
+
+        <!-- Add / Edit User Form -->
+        <form id="userEditForm" onsubmit="saveUserAccount(event)" class="rounded-xl p-4 surface-subtle border border-[var(--border)] space-y-3">
+          <input type="hidden" id="uEditId" />
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="uFormTitle" class="text-xs font-bold uppercase tracking-wider" style="color: #0E3EAB;">+ เพิ่มผู้ใช้งานใหม่</h3>
+            <button id="btnCancelUserEdit" type="button" onclick="resetUserEditForm()" class="hidden text-xs font-semibold underline text-[var(--muted-foreground)]">ยกเลิกการแก้ไข</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <div>
+              <label for="uUsername" class="block text-xs font-semibold mb-1">รหัสผู้ใช้ (Username) <span style="color: var(--error);">*</span></label>
+              <input id="uUsername" type="text" required placeholder="เช่น tech03, store01" class="input-field w-full rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            <div>
+              <label for="uName" class="block text-xs font-semibold mb-1">ชื่อ-นามสกุล <span style="color: var(--error);">*</span></label>
+              <input id="uName" type="text" required placeholder="เช่น ช่างประวิทย์ รักงาน" class="input-field w-full rounded-lg px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="uRole" class="block text-xs font-semibold mb-1">ระดับสิทธิ์ <span style="color: var(--error);">*</span></label>
+              <select id="uRole" class="input-field w-full rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+                <option value="REQUESTER">ช่างซ่อมบำรุง (เบิกได้อย่างเดียว)</option>
+                <option value="ADMIN">Admin คลัง (เพิ่ม/แก้ไข/รับเข้าได้)</option>
+                <option value="MANAGER">ผู้จัดการแผนก (สิทธิ์ทั้งหมด)</option>
+              </select>
+            </div>
+            <div>
+              <label for="uPin" class="block text-xs font-semibold mb-1">รหัส PIN (4–8 หลัก) <span style="color: var(--error);">*</span></label>
+              <input id="uPin" type="text" inputmode="numeric" minlength="4" maxlength="8" required placeholder="เช่น 1111" class="input-field w-full rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            <div>
+              <label for="uDept" class="block text-xs font-semibold mb-1">กะ / แผนก</label>
+              <input id="uDept" type="text" placeholder="เช่น Maintenance Shift A" class="input-field w-full rounded-lg px-2.5 py-1.5 text-xs" />
+            </div>
+            <div class="flex items-end pb-1">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer select-none">
+                <input id="uActive" type="checkbox" checked class="rounded" />
+                <span>เปิดใช้งานบัญชีนี้</span>
+              </label>
+            </div>
+          </div>
+          <div id="uFormErr" class="hidden p-2 rounded-lg text-xs font-medium badge-error"></div>
+          <div class="flex justify-end gap-2">
+            <button type="submit" id="uSubmitBtn" class="btn-primary px-4 py-1.5 rounded-lg text-xs font-semibold">+ บันทึกผู้ใช้งาน</button>
+          </div>
+        </form>
+
+        <!-- Users List -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">รายชื่อผู้ใช้งานทั้งหมด (<span id="uTotalCount">0</span>)</h3>
+          </div>
+          <div id="usersListContainer" class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-xl overflow-hidden"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 3: LIVE SHELF LOCATION ANIMATION OVERLAY -->
   <div id="animModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div class="surface-card rounded-2xl w-full max-w-4xl max-h-[94vh] flex flex-col shadow-2xl animate-in overflow-hidden">
@@ -1689,10 +1833,68 @@
     const DEFAULT_GS_SHEET_URL = 'https://docs.google.com/spreadsheets/d/12dm4Nj4-6EqhyUYYZAuE4QA498vkRxpnrmp_cdikVLE/edit';
     const gsExplicitDisconnect = localStorage.getItem('sp_gs_disconnected') === '1';
 
+    const DEFAULT_USERS = [
+      { id: 'u-mgr-1', username: 'manager', name: 'ผู้จัดการแผนกวิศวกรรม', role: 'MANAGER', pin: '1234', department: 'Engineering Manager', active: true, updatedAt: '2026-12-30T05:45:00.000Z' },
+      { id: 'u-adm-1', username: 'store', name: 'เจ้าหน้าที่คลังอะไหล่ (Admin)', role: 'ADMIN', pin: '2222', department: 'Store & Inventory', active: true, updatedAt: '2026-12-30T05:45:00.000Z' },
+      { id: 'u-req-1', username: 'tech01', name: 'ช่างสมชาย ใจดี', role: 'REQUESTER', pin: '1111', department: 'Maintenance Shift A', active: true, updatedAt: '2026-12-30T05:45:00.000Z' },
+      { id: 'u-req-2', username: 'tech02', name: 'ช่างวิชัย มั่นคง', role: 'REQUESTER', pin: '1111', department: 'Maintenance Shift B', active: true, updatedAt: '2026-12-30T05:45:00.000Z' }
+    ];
+
+    const ROLE_META = {
+      MANAGER: {
+        label: 'ผู้จัดการแผนก',
+        short: 'ผจก.',
+        badge: 'badge-success',
+        dotColor: '#22c55e',
+        permsText: '✅ สิทธิ์สูงสุด: ดู/เบิก/รับเข้า + เพิ่ม-แก้ไข-ลบอะไหล่ + อนุมัติใบเบิก + จัดการบัญชีผู้ใช้'
+      },
+      ADMIN: {
+        label: 'Admin คลังอะไหล่',
+        short: 'Admin',
+        badge: 'badge-warning',
+        dotColor: '#f59e0b',
+        permsText: '✅ ดู/เบิก/รับเข้า + เพิ่ม-แก้ไข-ลบอะไหล่ & ย้ายชั้นวาง • 🔒 อนุมัติใบเบิกและจัดการผู้ใช้ไม่ได้'
+      },
+      REQUESTER: {
+        label: 'ช่างซ่อมบำรุง',
+        short: 'ช่าง',
+        badge: 'badge-info',
+        dotColor: '#38bdf8',
+        permsText: '✅ ดูสต็อก รูปภาพ แผนผัง 3D และ ส่งใบขอเบิกได้อย่างเดียว • 🔒 แก้ไข/รับเข้า/อนุมัติไม่ได้'
+      }
+    };
+
+    function loadSavedUsers() {
+      try {
+        const raw = localStorage.getItem('sp_users_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_USERS.map((u) => ({ ...u }));
+    }
+
+    function loadSavedCurrentUser(usersList) {
+      try {
+        const uid = localStorage.getItem('sp_current_user_id');
+        if (!uid) return null;
+        const found = usersList.find((u) => u.id === uid && u.active !== false);
+        return found || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    const initialUsers = loadSavedUsers();
+    const initialCurrentUser = loadSavedCurrentUser(initialUsers);
+
     const state = {
       parts: [],
       transactions: [],
       approvals: [],
+      users: initialUsers,
+      currentUser: initialCurrentUser,
       activeTab: 'inventory',
       viewMode: 'grid',
       statusFilter: 'all',
@@ -1700,8 +1902,8 @@
       formPhotoDataUrl: '',
       selectedRackId: 'A-01',
       autoAnimateOnAction: localStorage.getItem('sp_auto_anim') !== '0',
-      isManagerUnlocked: false,
-      managerName: localStorage.getItem('sp_mgr_name') || 'ผู้จัดการแผนกวิศวกรรม',
+      isManagerUnlocked: Boolean(initialCurrentUser && initialCurrentUser.role === 'MANAGER'),
+      managerName: (initialCurrentUser && initialCurrentUser.role === 'MANAGER') ? initialCurrentUser.name : (localStorage.getItem('sp_mgr_name') || 'ผู้จัดการแผนกวิศวกรรม'),
       managerPin: localStorage.getItem('sp_mgr_pin') || '1234',
       gsSync: {
         url: gsExplicitDisconnect ? '' : (localStorage.getItem('sp_gs_url') || DEFAULT_GS_URL),
@@ -2051,97 +2253,480 @@
       return `REQ-${yr}-${String(num).padStart(4, '0')}`;
     }
 
+    let pendingRequiredPerm = null;
+
+    function getCurrentRole() {
+      return state.currentUser ? String(state.currentUser.role || 'REQUESTER').toUpperCase() : 'GUEST';
+    }
+
+    function hasPermission(perm) {
+      const role = getCurrentRole();
+      if (perm === 'view') return true;
+      if (perm === 'request') return role === 'REQUESTER' || role === 'ADMIN' || role === 'MANAGER';
+      if (perm === 'edit_parts' || perm === 'stock_in') return role === 'ADMIN' || role === 'MANAGER';
+      if (perm === 'approve' || perm === 'manage_users' || perm === 'system_admin') return role === 'MANAGER';
+      return false;
+    }
+
+    function getRequiredRoleForPerm(perm) {
+      if (perm === 'approve' || perm === 'manage_users' || perm === 'system_admin') return 'MANAGER';
+      if (perm === 'edit_parts' || perm === 'stock_in') return 'ADMIN';
+      return 'REQUESTER';
+    }
+
+    function getPermReasonText(perm) {
+      if (perm === 'approve') return 'ต้องเข้าสู่ระบบด้วยสิทธิ์ "ผู้จัดการแผนก" เพื่ออนุมัติหรือปฏิเสธใบขอเบิก';
+      if (perm === 'manage_users') return 'ต้องเข้าสู่ระบบด้วยสิทธิ์ "ผู้จัดการแผนก" เพื่อจัดการรายชื่อผู้ใช้และสิทธิ์';
+      if (perm === 'system_admin') return 'ต้องเข้าสู่ระบบด้วยสิทธิ์ "ผู้จัดการแผนก" เพื่อจัดการระบบและล้าง/นำเข้าข้อมูล';
+      if (perm === 'edit_parts') return 'ต้องเข้าสู่ระบบด้วยสิทธิ์ "Admin คลัง" หรือ "ผู้จัดการแผนก" เพื่อเพิ่ม/แก้ไข/ลบอะไหล่และชั้นวาง';
+      if (perm === 'stock_in') return 'ต้องเข้าสู่ระบบด้วยสิทธิ์ "Admin คลัง" หรือ "ผู้จัดการแผนก" เพื่อรับของเข้าหรือปรับยอดสต็อก';
+      if (perm === 'request') return 'กรุณาเข้าสู่ระบบด้วยบัญชีของคุณ (ช่าง / Admin / ผจก.) เพื่อส่งใบขอเบิกอะไหล่';
+      return 'เลือกชื่อผู้ใช้และกรอกรหัส PIN เพื่อใช้งานตามสิทธิ์ที่ได้รับ';
+    }
+
+    function requirePermission(perm, callback) {
+      if (hasPermission(perm)) {
+        if (typeof callback === 'function') callback();
+        return true;
+      }
+      pendingAuthCallback = callback;
+      pendingRequiredPerm = perm;
+      openUserLoginModal(getRequiredRoleForPerm(perm), getPermReasonText(perm));
+      return false;
+    }
+
+    function saveUsersLocally() {
+      localStorage.setItem('sp_users_v1', JSON.stringify(state.users));
+      // Keep currentUser object synced with latest edits
+      if (state.currentUser) {
+        const fresh = state.users.find((u) => u.id === state.currentUser.id && u.active !== false);
+        state.currentUser = fresh || null;
+        if (!state.currentUser) localStorage.removeItem('sp_current_user_id');
+      }
+      state.isManagerUnlocked = hasPermission('approve');
+      if (state.currentUser && state.currentUser.role === 'MANAGER') {
+        state.managerName = state.currentUser.name;
+        localStorage.setItem('sp_mgr_name', state.managerName);
+      }
+    }
+
+    async function syncUsersToSheets() {
+      if (!state.gsSync.url) return;
+      // Save via saveSettings (works with BOTH current & updated Code.gs!)
+      syncMutationToSheets('saveSettings', {
+        settings: {
+          managerName: state.managerName,
+          usersJson: JSON.stringify(state.users)
+        }
+      });
+    }
+
+    function applyRemoteUsers(remoteUsers, remoteSettings) {
+      let incoming = null;
+      if (Array.isArray(remoteUsers) && remoteUsers.length > 0) {
+        incoming = remoteUsers;
+      } else if (remoteSettings && remoteSettings.usersJson) {
+        try {
+          const parsed = JSON.parse(remoteSettings.usersJson);
+          if (Array.isArray(parsed) && parsed.length > 0) incoming = parsed;
+        } catch (e) {}
+      }
+      if (incoming) {
+        state.users = incoming.map((u) => ({
+          id: String(u.id || ('u-' + Math.random().toString(36).slice(2, 7))),
+          username: String(u.username || '').trim().toLowerCase(),
+          name: String(u.name || ''),
+          role: String(u.role || 'REQUESTER').toUpperCase(),
+          pin: String(u.pin || ''),
+          department: String(u.department || ''),
+          active: u.active !== false && String(u.active).toUpperCase() !== 'FALSE',
+          updatedAt: u.updatedAt || new Date().toISOString()
+        })).filter((u) => u.username && u.name);
+        saveUsersLocally();
+      }
+    }
+
     function updateManagerRoleUI() {
       const dot = document.getElementById('roleDot');
       const label = document.getElementById('roleLabel');
       const labelShort = document.getElementById('roleLabelShort');
       const pill = document.getElementById('mgrStatusPill');
       const actionBtn = document.getElementById('btnMgrAuthAction');
+      const btnAddPart = document.getElementById('btnAddPart');
+      const btnAddPartToRack = document.getElementById('btnAddPartToRack');
+      const btnManageUsers = document.getElementById('btnManageUsers');
+      const btnApprovalsManageUsers = document.getElementById('btnApprovalsManageUsers');
+      const btnQuickTxLabel = document.getElementById('btnQuickTxLabel');
+      const mgrOnlyDataTools = document.getElementById('mgrOnlyDataTools');
+      const btnImportJsonLabel = document.getElementById('btnImportJsonLabel');
+      const backupUserCountBadge = document.getElementById('backupUserCountBadge');
 
-      if (state.isManagerUnlocked) {
-        dot.style.backgroundColor = 'var(--success)';
-        label.textContent = `ผจก.: ${state.managerName}`;
-        labelShort.textContent = 'ผจก.✓';
-        if (pill) {
-          pill.className = 'px-2.5 py-1 rounded-full text-xs font-semibold badge-success';
-          pill.textContent = `🛡️ ปลดล็อกสิทธิ์ผู้จัดการแล้ว (${state.managerName})`;
-        }
-        if (actionBtn) {
-          actionBtn.className = 'btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold';
-          actionBtn.textContent = 'ล็อกกลับเป็นโหมดช่าง';
-        }
+      const u = state.currentUser;
+      const role = getCurrentRole();
+      state.isManagerUnlocked = role === 'MANAGER';
+      const canEdit = hasPermission('edit_parts');
+      const canStockIn = hasPermission('stock_in');
+      const canManageUsers = hasPermission('manage_users');
+      const canSysAdmin = hasPermission('system_admin');
+
+      if (u && ROLE_META[role]) {
+        const meta = ROLE_META[role];
+        if (dot) dot.style.backgroundColor = meta.dotColor;
+        if (label) label.textContent = `${meta.short}: ${u.name}`;
+        if (labelShort) labelShort.textContent = `${meta.short} ✓`;
       } else {
-        dot.style.backgroundColor = '#94a3b8';
-        label.textContent = 'โหมดช่าง (ล็อกอนุมัติ)';
-        labelShort.textContent = 'ช่าง';
-        if (pill) {
-          pill.className = 'px-2.5 py-1 rounded-full text-xs font-semibold badge-muted';
-          pill.textContent = '🔒 โหมดช่าง (ต้องใส่ PIN ผู้จัดการเพื่ออนุมัติ)';
-        }
-        if (actionBtn) {
+        if (dot) dot.style.backgroundColor = '#94a3b8';
+        if (label) label.textContent = 'เข้าสู่ระบบ (โหมดดู/เบิก)';
+        if (labelShort) labelShort.textContent = 'เข้าสู่ระบบ';
+      }
+
+      if (btnAddPart) {
+        btnAddPart.classList.toggle('hidden', !canEdit);
+        btnAddPart.classList.toggle('flex', canEdit);
+      }
+      if (btnAddPartToRack) {
+        btnAddPartToRack.classList.toggle('hidden', !canEdit);
+      }
+      if (btnManageUsers) {
+        btnManageUsers.classList.toggle('hidden', !canManageUsers);
+        btnManageUsers.classList.toggle('flex', canManageUsers);
+      }
+      if (btnApprovalsManageUsers) {
+        btnApprovalsManageUsers.classList.toggle('hidden', !canManageUsers);
+      }
+      if (btnQuickTxLabel) {
+        btnQuickTxLabel.textContent = canStockIn ? 'ขอเบิก-รับเข้า' : 'ขอเบิกอะไหล่';
+      }
+      if (mgrOnlyDataTools) {
+        mgrOnlyDataTools.classList.toggle('hidden', !canSysAdmin);
+      }
+      if (btnImportJsonLabel) {
+        btnImportJsonLabel.classList.toggle('hidden', !canSysAdmin);
+        btnImportJsonLabel.classList.toggle('flex', canSysAdmin);
+      }
+      if (backupUserCountBadge) {
+        const activeCount = state.users.filter((x) => x.active !== false).length;
+        backupUserCountBadge.textContent = `มีบัญชีที่เปิดใช้งาน ${activeCount} บัญชี (ซิงก์บน Google Sheets)`;
+      }
+
+      if (pill && actionBtn) {
+        if (role === 'MANAGER' && u) {
+          pill.className = 'px-2.5 py-1 rounded-full text-xs font-semibold badge-success';
+          pill.textContent = `🛡️ สิทธิ์ผู้จัดการแผนก (${u.name})`;
+          actionBtn.className = 'btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold';
+          actionBtn.textContent = 'สลับผู้ใช้ / ออกจากระบบ';
+        } else if (role === 'ADMIN' && u) {
+          pill.className = 'px-2.5 py-1 rounded-full text-xs font-semibold badge-warning';
+          pill.textContent = `🔧 สิทธิ์ Admin คลัง (${u.name}) — ต้องใช้สิทธิ์ผู้จัดการเพื่ออนุมัติ`;
           actionBtn.className = 'btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold';
-          actionBtn.textContent = 'ปลดล็อกสิทธิ์ผู้จัดการแผนก';
+          actionBtn.textContent = 'สลับเป็นผู้จัดการเพื่ออนุมัติ';
+        } else if (role === 'REQUESTER' && u) {
+          pill.className = 'px-2.5 py-1 rounded-full text-xs font-semibold badge-info';
+          pill.textContent = `👷 สิทธิ์ช่าง (${u.name}) — ส่งใบขอเบิกได้อย่างเดียว`;
+          actionBtn.className = 'btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold';
+          actionBtn.textContent = 'สลับผู้ใช้ / เข้าสู่ระบบผู้จัดการ';
+        } else {
+          pill.className = 'px-2.5 py-1 rounded-full text-xs font-semibold badge-muted';
+          pill.textContent = '🔒 ยังไม่ได้เข้าสู่ระบบ (ต้องเข้าสู่ระบบผู้จัดการเพื่ออนุมัติ)';
+          actionBtn.className = 'btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold';
+          actionBtn.textContent = 'เข้าสู่ระบบผู้จัดการแผนก';
         }
       }
     }
 
     function toggleManagerAuthClick() {
-      if (state.isManagerUnlocked) {
-        state.isManagerUnlocked = false;
-        updateManagerRoleUI();
-        renderApprovals();
-        showToast('ล็อกกลับเป็นโหมดช่างแล้ว', 'warning');
-      } else {
-        openManagerPinModal(null);
-      }
+      openUserLoginModal('MANAGER');
     }
 
     function requireManagerAuth(callback) {
-      if (state.isManagerUnlocked) {
-        callback();
-      } else {
-        openManagerPinModal(callback);
+      return requirePermission('approve', callback);
+    }
+
+    function openUserLoginModal(preferredRole = null, reasonText = '') {
+      const activeUsers = state.users.filter((u) => u.active !== false);
+      const sel = document.getElementById('loginUserSelect');
+      if (!sel) return;
+
+      const roleOrder = { MANAGER: 0, ADMIN: 1, REQUESTER: 2 };
+      const sorted = [...activeUsers].sort((a, b) => (roleOrder[a.role] ?? 9) - (roleOrder[b.role] ?? 9));
+
+      sel.innerHTML = sorted.map((u) => {
+        const meta = ROLE_META[u.role] || ROLE_META.REQUESTER;
+        return `<option value="${u.id}">${escapeHtml(u.name)} (@${escapeHtml(u.username)}) — ${meta.label}</option>`;
+      }).join('');
+
+      if (preferredRole) {
+        const match = sorted.find((u) => u.role === preferredRole);
+        if (match) sel.value = match.id;
+      } else if (state.currentUser && sorted.some((u) => u.id === state.currentUser.id)) {
+        sel.value = state.currentUser.id;
       }
+
+      const curBox = document.getElementById('currentLoggedUserBox');
+      const curName = document.getElementById('currentLoggedUserName');
+      if (state.currentUser && curBox && curName) {
+        const meta = ROLE_META[state.currentUser.role] || ROLE_META.REQUESTER;
+        curBox.classList.remove('hidden');
+        curName.textContent = `${state.currentUser.name} (${meta.label})`;
+      } else if (curBox) {
+        curBox.classList.add('hidden');
+      }
+
+      const reasonEl = document.getElementById('loginModalReason');
+      if (reasonEl) {
+        reasonEl.textContent = reasonText || 'เลือกชื่อผู้ใช้และกรอกรหัส PIN เพื่อใช้งานตามสิทธิ์ที่ได้รับ';
+      }
+
+      const hintEl = document.getElementById('loginDefaultPinHint');
+      if (hintEl) {
+        const hasDefaultMgrPin = state.users.some((u) => u.username === 'manager' && u.pin === '1234');
+        hintEl.classList.toggle('hidden', !hasDefaultMgrPin);
+      }
+
+      document.getElementById('loginPinInput').value = '';
+      document.getElementById('loginErrorBox').classList.add('hidden');
+      updateLoginRoleHint();
+      document.getElementById('userLoginModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('loginPinInput').focus(), 60);
     }
 
-    function openManagerPinModal(callback) {
-      pendingAuthCallback = callback;
-      document.getElementById('pinInput').value = '';
-      document.getElementById('pinErrorBox').classList.add('hidden');
-      document.getElementById('managerPinModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('pinInput').focus(), 60);
+    function updateLoginRoleHint() {
+      const sel = document.getElementById('loginUserSelect');
+      const box = document.getElementById('loginRolePermBox');
+      if (!sel || !box) return;
+      const u = state.users.find((x) => x.id === sel.value);
+      if (!u) return;
+      const meta = ROLE_META[u.role] || ROLE_META.REQUESTER;
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${meta.badge}">${meta.label}</span>
+          <span class="text-[11px] text-[var(--muted-foreground)]">${escapeHtml(u.department || '')}</span>
+        </div>
+        <div class="text-[11px] text-[var(--muted-foreground)] leading-relaxed pt-0.5">${meta.permsText}</div>
+      `;
     }
 
-    function closeManagerPinModal() {
+    function closeUserLoginModal() {
       pendingAuthCallback = null;
-      document.getElementById('managerPinModal').classList.add('hidden');
+      pendingRequiredPerm = null;
+      document.getElementById('userLoginModal').classList.add('hidden');
     }
 
-    function submitManagerPin(e) {
+    function submitUserLogin(e) {
       e.preventDefault();
-      const entered = document.getElementById('pinInput').value.trim();
-      if (entered !== state.managerPin) {
-        document.getElementById('pinErrorBox').classList.remove('hidden');
-        document.getElementById('pinInput').select();
+      const uid = document.getElementById('loginUserSelect').value;
+      const pin = document.getElementById('loginPinInput').value.trim();
+      const errBox = document.getElementById('loginErrorBox');
+      const u = state.users.find((x) => x.id === uid && x.active !== false);
+
+      if (!u || String(u.pin) !== pin) {
+        errBox.textContent = 'รหัส PIN ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
+        errBox.classList.remove('hidden');
+        document.getElementById('loginPinInput').select();
         return;
       }
-      state.isManagerUnlocked = true;
+
+      state.currentUser = u;
+      localStorage.setItem('sp_current_user_id', u.id);
+      if (u.role === 'MANAGER') {
+        state.managerName = u.name;
+        localStorage.setItem('sp_mgr_name', u.name);
+      }
+
       const cb = pendingAuthCallback;
-      closeManagerPinModal();
+      const reqPerm = pendingRequiredPerm;
+      closeUserLoginModal();
+      renderAll();
+
+      const meta = ROLE_META[u.role] || ROLE_META.REQUESTER;
+      showToast(`เข้าสู่ระบบในชื่อ ${u.name} (${meta.label}) แล้ว`);
+
+      if (typeof cb === 'function') {
+        if (!reqPerm || hasPermission(reqPerm)) {
+          cb();
+        } else {
+          showToast(`บัญชี "${u.name}" (${meta.label}) ไม่มีสิทธิ์ทำรายการนี้`, 'error');
+        }
+      }
+    }
+
+    function logoutCurrentUser() {
+      state.currentUser = null;
+      state.isManagerUnlocked = false;
+      localStorage.removeItem('sp_current_user_id');
+      closeUserLoginModal();
+      renderAll();
+      showToast('ออกจากระบบแล้ว (กลับสู่โหมดดูข้อมูล / ล็อกการแก้ไข)', 'warning');
+    }
+
+    // Legacy compatibility wrappers
+    function openManagerPinModal(callback) { requireManagerAuth(callback); }
+    function closeManagerPinModal() { closeUserLoginModal(); }
+    function submitManagerPin(e) { e.preventDefault(); }
+
+    // =========================================================================
+    // 5B. MANAGER USER & PERMISSION MANAGEMENT MODAL
+    // =========================================================================
+    function openUserManageModal() {
+      requirePermission('manage_users', () => {
+        resetUserEditForm();
+        renderUsersList();
+        document.getElementById('userManageModal').classList.remove('hidden');
+      });
+    }
+
+    function closeUserManageModal() {
+      document.getElementById('userManageModal').classList.add('hidden');
+    }
+
+    function resetUserEditForm() {
+      document.getElementById('uEditId').value = '';
+      document.getElementById('uUsername').value = '';
+      document.getElementById('uName').value = '';
+      document.getElementById('uRole').value = 'REQUESTER';
+      document.getElementById('uPin').value = '';
+      document.getElementById('uDept').value = '';
+      document.getElementById('uActive').checked = true;
+      document.getElementById('uFormTitle').textContent = '+ เพิ่มผู้ใช้งานใหม่';
+      document.getElementById('uSubmitBtn').textContent = '+ บันทึกผู้ใช้งาน';
+      document.getElementById('btnCancelUserEdit').classList.add('hidden');
+      document.getElementById('uFormErr').classList.add('hidden');
+    }
+
+    function editUserAccount(userId) {
+      const u = state.users.find((x) => x.id === userId);
+      if (!u) return;
+      document.getElementById('uEditId').value = u.id;
+      document.getElementById('uUsername').value = u.username;
+      document.getElementById('uName').value = u.name;
+      document.getElementById('uRole').value = u.role;
+      document.getElementById('uPin').value = u.pin;
+      document.getElementById('uDept').value = u.department || '';
+      document.getElementById('uActive').checked = u.active !== false;
+      document.getElementById('uFormTitle').textContent = `✏️ แก้ไขบัญชี: ${u.name} (@${u.username})`;
+      document.getElementById('uSubmitBtn').textContent = 'บันทึกการแก้ไข';
+      document.getElementById('btnCancelUserEdit').classList.remove('hidden');
+      document.getElementById('uFormErr').classList.add('hidden');
+      document.getElementById('uName').focus();
+    }
+
+    function saveUserAccount(e) {
+      e.preventDefault();
+      if (!hasPermission('manage_users')) return;
+      const editId = document.getElementById('uEditId').value;
+      const username = document.getElementById('uUsername').value.trim().toLowerCase().replace(/\s+/g, '');
+      const name = document.getElementById('uName').value.trim();
+      const role = document.getElementById('uRole').value;
+      const pin = document.getElementById('uPin').value.trim();
+      const department = document.getElementById('uDept').value.trim();
+      const active = document.getElementById('uActive').checked;
+      const errBox = document.getElementById('uFormErr');
+
+      if (!username || !name || pin.length < 4) {
+        errBox.textContent = 'กรุณากรอกรหัสผู้ใช้ ชื่อ และรหัส PIN อย่างน้อย 4 หลัก';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const dup = state.users.find((u) => u.username.toLowerCase() === username && u.id !== editId);
+      if (dup) {
+        errBox.textContent = `รหัสผู้ใช้ "${username}" มีอยู่ในระบบแล้ว`;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      // Prevent disabling or demoting the last active MANAGER
+      if (editId) {
+        const prev = state.users.find((u) => u.id === editId);
+        if (prev && prev.role === 'MANAGER' && (role !== 'MANAGER' || !active)) {
+          const otherMgrs = state.users.filter((u) => u.id !== editId && u.role === 'MANAGER' && u.active !== false);
+          if (otherMgrs.length === 0) {
+            errBox.textContent = 'ต้องมีบัญชีผู้จัดการแผนกที่เปิดใช้งานอย่างน้อย 1 บัญชีเสมอ';
+            errBox.classList.remove('hidden');
+            return;
+          }
+        }
+      }
+
+      const nowIso = new Date().toISOString();
+      if (editId) {
+        const idx = state.users.findIndex((u) => u.id === editId);
+        if (idx !== -1) {
+          state.users[idx] = { ...state.users[idx], username, name, role, pin, department, active, updatedAt: nowIso };
+        }
+        showToast(`อัปเดตสิทธิ์ผู้ใช้ "${name}" แล้ว`);
+      } else {
+        state.users.push({
+          id: 'u-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          username, name, role, pin, department, active, updatedAt: nowIso
+        });
+        showToast(`เพิ่มผู้ใช้งาน "${name}" เรียบร้อยแล้ว`);
+      }
+
+      saveUsersLocally();
+      syncUsersToSheets();
+      resetUserEditForm();
+      renderUsersList();
       updateManagerRoleUI();
-      renderApprovals();
-      showToast(`ปลดล็อกสิทธิ์ผู้จัดการ (${state.managerName}) แล้ว`);
-      if (typeof cb === 'function') cb();
+    }
+
+    function deleteUserAccount(userId) {
+      if (!hasPermission('manage_users')) return;
+      const u = state.users.find((x) => x.id === userId);
+      if (!u) return;
+      if (u.role === 'MANAGER') {
+        const otherMgrs = state.users.filter((x) => x.id !== userId && x.role === 'MANAGER' && x.active !== false);
+        if (otherMgrs.length === 0) {
+          showToast('ไม่สามารถลบบัญชีผู้จัดการแผนกคนสุดท้ายได้', 'error');
+          return;
+        }
+      }
+      if (!confirm(`ยืนยันการลบบัญชี "${u.name} (@${u.username})" ออกจากระบบหรือไม่?`)) return;
+      state.users = state.users.filter((x) => x.id !== userId);
+      saveUsersLocally();
+      syncUsersToSheets();
+      renderUsersList();
+      updateManagerRoleUI();
+      showToast(`ลบบัญชี "${u.name}" แล้ว`, 'warning');
+    }
+
+    function renderUsersList() {
+      const container = document.getElementById('usersListContainer');
+      const countEl = document.getElementById('uTotalCount');
+      if (!container) return;
+      if (countEl) countEl.textContent = state.users.length;
+
+      const roleOrder = { MANAGER: 0, ADMIN: 1, REQUESTER: 2 };
+      const sorted = [...state.users].sort((a, b) => (roleOrder[a.role] ?? 9) - (roleOrder[b.role] ?? 9));
+
+      container.innerHTML = sorted.map((u) => {
+        const meta = ROLE_META[u.role] || ROLE_META.REQUESTER;
+        const isCurrent = state.currentUser && state.currentUser.id === u.id;
+        return `
+          <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs ${u.active === false ? 'opacity-55' : ''}">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-sm">${escapeHtml(u.name)}</span>
+                <span class="font-mono text-[11px] text-[var(--muted-foreground)]">@${escapeHtml(u.username)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${meta.badge}">${meta.label}</span>
+                ${isCurrent ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold badge-primary">กำลังใช้งาน</span>' : ''}
+                ${u.active === false ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold badge-error">ปิดใช้งาน</span>' : ''}
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">
+                ${escapeHtml(u.department || 'ไม่ระบุแผนก/กะ')} • PIN: <span class="font-mono font-semibold text-[var(--foreground)]">${escapeHtml(u.pin)}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="editUserAccount('${u.id}')" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-semibold">แก้ไข</button>
+              <button type="button" onclick="deleteUserAccount('${u.id}')" class="btn-out px-2.5 py-1 rounded-lg text-xs font-semibold">ลบ</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function openManagerSettingsModal() {
-      requireManagerAuth(() => {
-        document.getElementById('mgrNameInput').value = state.managerName;
-        document.getElementById('mgrOldPin').value = '';
-        document.getElementById('mgrNewPin').value = '';
-        document.getElementById('mgrSettingsErr').classList.add('hidden');
-        document.getElementById('managerSettingsModal').classList.remove('hidden');
-      });
+      openUserManageModal();
     }
 
     function closeManagerSettingsModal() {
@@ -3094,8 +3679,8 @@
                       ${renderStockBarHtml(p)}
                     </div>
 
-                    <div class="grid grid-cols-3 gap-1.5 pt-1">
-                      <button type="button" onclick="openTxModal('${p.id}', 'IN')" class="btn-in py-1.5 rounded-lg text-xs font-semibold">+ รับเข้า</button>
+                    <div class="grid ${hasPermission('stock_in') ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 pt-1">
+                      ${hasPermission('stock_in') ? `<button type="button" onclick="openTxModal('${p.id}', 'IN')" class="btn-in py-1.5 rounded-lg text-xs font-semibold">+ รับเข้า</button>` : ''}
                       <button type="button" onclick="openTxModal('${p.id}', 'OUT')" class="btn-out py-1.5 rounded-lg text-xs font-semibold" ${avail <= 0 ? 'disabled style="opacity:0.45;cursor:not-allowed;" title="ไม่มีจำนวนพร้อมให้เบิก (สต็อกหมดหรือติดจองรออนุมัติ)"' : ''}>- ขอเบิก</button>
                       <button type="button" onclick="locatePartById('${p.id}')" class="btn-locate py-1.5 rounded-lg text-xs font-semibold">📍 ดูชั้นวาง</button>
                     </div>
@@ -3147,9 +3732,9 @@
                         <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full font-semibold ${st.badgeClass}">${st.label}</span></td>
                         <td class="py-2.5 px-3 text-right whitespace-nowrap">
                           <div class="inline-flex items-center gap-1">
-                            <button type="button" onclick="openTxModal('${p.id}', 'IN')" class="btn-in px-2 py-1 rounded font-semibold">+เข้า</button>
+                            ${hasPermission('stock_in') ? `<button type="button" onclick="openTxModal('${p.id}', 'IN')" class="btn-in px-2 py-1 rounded font-semibold">+เข้า</button>` : ''}
                             <button type="button" onclick="openTxModal('${p.id}', 'OUT')" class="btn-out px-2 py-1 rounded font-semibold" ${p.qty <= 0 ? 'disabled style="opacity:0.45;"' : ''}>-เบิก</button>
-                            <button type="button" onclick="openPartModal('${p.id}')" class="btn-secondary px-2 py-1 rounded font-medium">แก้ไข</button>
+                            ${hasPermission('edit_parts') ? `<button type="button" onclick="openPartModal('${p.id}')" class="btn-secondary px-2 py-1 rounded font-medium">แก้ไข</button>` : ''}
                           </div>
                         </td>
                       </tr>
@@ -3830,6 +4415,10 @@
     }
 
     function openPartModal(partId, presetRackId = null) {
+      if (!hasPermission('edit_parts')) {
+        requirePermission('edit_parts', () => openPartModal(partId, presetRackId));
+        return;
+      }
       const form = document.getElementById('partForm');
       form.reset();
       document.getElementById('editPartId').value = partId || '';
@@ -3975,6 +4564,10 @@
 
     async function savePartForm(e) {
       e.preventDefault();
+      if (!hasPermission('edit_parts')) {
+        showToast('บัญชีของคุณไม่มีสิทธิ์เพิ่มหรือแก้ไขข้อมูลอะไหล่', 'error');
+        return;
+      }
       const editId = document.getElementById('editPartId').value;
       const code = document.getElementById('fCode').value.trim().toUpperCase();
       const name = document.getElementById('fName').value.trim();
@@ -4082,6 +4675,10 @@
     }
 
     async function deleteEditingPart() {
+      if (!hasPermission('edit_parts')) {
+        showToast('บัญชีของคุณไม่มีสิทธิ์ลบข้อมูลอะไหล่', 'error');
+        return;
+      }
       const editId = document.getElementById('editPartId').value;
       const p = state.parts.find((x) => x.id === editId);
       if (!p) return;
@@ -4101,6 +4698,11 @@
     let lastTxPartId = '';
 
     function openTxModal(partId, mode = 'OUT') {
+      const reqPerm = (mode === 'IN' || mode === 'ADJUST') ? 'stock_in' : 'request';
+      if (!hasPermission(reqPerm)) {
+        requirePermission(reqPerm, () => openTxModal(partId, mode));
+        return;
+      }
       if (state.parts.length === 0) { showToast('กรุณาเพิ่มรายการอะไหล่ก่อนทำรายการเบิก-รับ', 'warning'); return; }
       document.getElementById('txForm').reset();
       const sel = document.getElementById('txPartSelect');
@@ -4118,24 +4720,48 @@
       state.transactions.forEach((t) => { if (t.machine && t.machine.trim()) mSet.add(t.machine.trim()); });
       document.getElementById('txMachineList').innerHTML = Array.from(mSet).sort().map((m) => `<option value="${escapeHtml(m)}"></option>`).join('');
 
+      // Hide IN / ADJUST tabs for REQUESTER (เบิกได้อย่างเดียว)
+      const canStockIn = hasPermission('stock_in');
+      const btnIn = document.getElementById('txModeIN');
+      const btnAdj = document.getElementById('txModeADJUST');
+      if (btnIn) btnIn.classList.toggle('hidden', !canStockIn);
+      if (btnAdj) btnAdj.classList.toggle('hidden', !canStockIn);
+
+      // Auto-fill operator from logged-in account (lock name for REQUESTER so audit trail is authentic)
+      const opInput = document.getElementById('txOperator');
+      if (opInput && state.currentUser) {
+        opInput.value = state.currentUser.name;
+        opInput.readOnly = getCurrentRole() === 'REQUESTER';
+      } else if (opInput) {
+        opInput.readOnly = false;
+      }
+
       lastTxPartId = '';
       document.getElementById('txQty').value = 1;
       document.getElementById('txManagerImmediate').checked = false;
-      setTxMode(mode);
+      setTxMode(canStockIn ? mode : 'OUT');
       document.getElementById('txModal').classList.remove('hidden');
     }
 
     function closeTxModal() { document.getElementById('txModal').classList.add('hidden'); }
 
     function setTxMode(mode) {
+      if ((mode === 'IN' || mode === 'ADJUST') && !hasPermission('stock_in')) {
+        showToast('สิทธิ์ช่างซ่อมบำรุงสามารถส่งใบขอเบิกได้อย่างเดียว', 'warning');
+        mode = 'OUT';
+      }
       state.txMode = mode;
+      const canStockIn = hasPermission('stock_in');
       const modes = {
         IN: { btn: 'txModeIN', cls: 'badge-success', label: 'จำนวนที่รับเข้า' },
         OUT: { btn: 'txModeOUT', cls: 'badge-error', label: 'จำนวนที่ขอเบิก' },
         ADJUST: { btn: 'txModeADJUST', cls: 'badge-warning', label: 'ยอดตรวจนับจริงใหม่ (จำนวนสุทธิ)' }
       };
       Object.entries(modes).forEach(([k, cfg]) => {
-        document.getElementById(cfg.btn).className = `py-2 rounded-lg text-xs font-semibold border transition-colors ${k === mode ? cfg.cls : 'btn-secondary'}`;
+        const el = document.getElementById(cfg.btn);
+        if (!el) return;
+        const hideCls = (!canStockIn && (k === 'IN' || k === 'ADJUST')) ? ' hidden' : '';
+        el.className = `py-2 rounded-lg text-xs font-semibold border transition-colors ${k === mode ? cfg.cls : 'btn-secondary'}${hideCls}`;
       });
       document.getElementById('txQtyLabel').innerHTML = `${modes[mode].label} <span style="color: var(--error);">*</span>`;
 
@@ -4373,11 +4999,11 @@
               ${reorder > 0 ? `<span class="ml-auto text-xs font-semibold" style="color:var(--error);">แนะนำสั่งซื้อ +${reorder} ${escapeHtml(p.unit)}</span>` : ''}
             </div>
             ${renderStockBarHtml(p)}
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1">
-              <button type="button" onclick="closeDetailModal(); openTxModal('${p.id}', 'IN')" class="btn-in py-1.5 rounded-lg text-xs font-semibold">+ รับเข้า</button>
-              <button type="button" onclick="closeDetailModal(); openTxModal('${p.id}', 'OUT')" class="btn-out py-1.5 rounded-lg text-xs font-semibold" ${p.qty <= 0 ? 'disabled style="opacity:0.45;"' : ''}>- เบิกออก</button>
+            <div class="grid grid-cols-2 ${hasPermission('edit_parts') ? 'sm:grid-cols-4' : 'sm:grid-cols-2'} gap-1.5 pt-1">
+              ${hasPermission('stock_in') ? `<button type="button" onclick="closeDetailModal(); openTxModal('${p.id}', 'IN')" class="btn-in py-1.5 rounded-lg text-xs font-semibold">+ รับเข้า</button>` : ''}
+              <button type="button" onclick="closeDetailModal(); openTxModal('${p.id}', 'OUT')" class="btn-out py-1.5 rounded-lg text-xs font-semibold" ${p.qty <= 0 ? 'disabled style="opacity:0.45;"' : ''}>- ขอเบิก</button>
               <button type="button" onclick="closeDetailModal(); locatePartById('${p.id}')" class="btn-locate py-1.5 rounded-lg text-xs font-semibold">📍 ดูบนชั้น</button>
-              <button type="button" onclick="closeDetailModal(); openPartModal('${p.id}')" class="btn-secondary py-1.5 rounded-lg text-xs font-semibold">แก้ไข</button>
+              ${hasPermission('edit_parts') ? `<button type="button" onclick="closeDetailModal(); openPartModal('${p.id}')" class="btn-secondary py-1.5 rounded-lg text-xs font-semibold">แก้ไข</button>` : ''}
             </div>
           </div>
         </div>
@@ -4427,7 +5053,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeLightbox(); closeAnimModal(); closeDetailModal(); closeTxModal(); closePartModal();
-        closeManagerPinModal(); closeRejectModal(); closeManagerSettingsModal();
+        closeUserLoginModal(); closeUserManageModal(); closeRejectModal(); closeManagerSettingsModal();
       }
     });
 
@@ -4450,17 +5076,23 @@
     function exportBackupJSON() {
       const payload = {
         app: 'MaintenanceSparePartsManager',
-        version: 3,
+        version: 4,
         exportedAt: new Date().toISOString(),
         parts: state.parts,
         transactions: state.transactions,
-        approvals: state.approvals
+        approvals: state.approvals,
+        users: hasPermission('manage_users') ? state.users : undefined
       };
       downloadBlob(JSON.stringify(payload, null, 2), `spare-parts-backup-${todayStamp()}.json`, 'application/json');
       showToast('ดาวน์โหลดไฟล์สำรองข้อมูล (.json) เรียบร้อยแล้ว');
     }
 
     function handleImportJSON(e) {
+      if (!hasPermission('system_admin')) {
+        e.target.value = '';
+        showToast('เฉพาะผู้จัดการแผนกเท่านั้นที่สามารถนำเข้าไฟล์สำรองได้', 'error');
+        return;
+      }
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
       if (!file) return;
@@ -4508,6 +5140,7 @@
     }
 
     async function confirmResetDemo() {
+      if (!requirePermission('system_admin')) return;
       if (!confirm('ต้องการโหลดข้อมูลตัวอย่างอะไหล่ 6 รายการ (พร้อมรูปภาพ ตำแหน่งชั้นวาง 3D และใบขอเบิกรออนุมัติ) กลับมาใหม่หรือไม่?')) return;
       const seed = createDemoSeed();
       await replaceAllInDB(seed.parts, seed.transactions, seed.approvals);
@@ -4516,6 +5149,7 @@
     }
 
     async function confirmClearAll() {
+      if (!requirePermission('system_admin')) return;
       if (!confirm('ยืนยันล้างข้อมูลอะไหล่ ใบขอเบิก และประวัติทั้งหมดเพื่อเริ่มใช้งานคลังเปล่าหรือไม่?')) return;
       await replaceAllInDB([], [], []);
       renderAll();
@@ -4529,7 +5163,7 @@
     let gsLastVisibilityPull = 0;
 
     function isAnyModalOpen() {
-      const ids = ['partModal', 'txModal', 'detailModal', 'lightboxModal', 'animModal', 'managerPinModal', 'rejectModal', 'managerSettingsModal'];
+      const ids = ['partModal', 'txModal', 'detailModal', 'lightboxModal', 'animModal', 'userLoginModal', 'userManageModal', 'managerPinModal', 'rejectModal', 'managerSettingsModal'];
       return ids.some((id) => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -4809,6 +5443,7 @@
         const remoteParts = Array.isArray(data.parts) ? data.parts : [];
         const remoteTxs = Array.isArray(data.transactions) ? data.transactions : [];
         const remoteApps = Array.isArray(data.approvals) ? data.approvals : [];
+        applyRemoteUsers(data.users, data.settings);
 
         const remoteIsEmpty = remoteParts.length === 0 && remoteTxs.length === 0 && remoteApps.length === 0;
         if (remoteIsEmpty && state.parts.length > 0 && state.gsSync.autoSync && !localStorage.getItem('sp_gs_auto_seeded')) {
@@ -4843,6 +5478,7 @@
         localStorage.setItem('sp_gs_last_sync', state.gsSync.lastSyncAt);
         state.gsSync.syncing = false;
         updateGsSyncUI();
+        updateManagerRoleUI();
         if (!silent) showToast(`ดึงข้อมูลล่าสุดจาก Google Sheets แล้ว (${remoteParts.length} รายการ)`);
         return true;
       } catch (err) {
@@ -4859,6 +5495,9 @@
         showToast('กรุณากรอก URL และกดเชื่อมต่อ Google Sheets ก่อน', 'warning');
         return;
       }
+      if (!skipConfirm && !requirePermission('system_admin')) {
+        return;
+      }
       if (!skipConfirm && !confirm(`ยืนยันอัปโหลดข้อมูลทั้งหมดขึ้น Google Sheets (${state.parts.length} อะไหล่, ${state.transactions.length} ประวัติ, ${state.approvals.length} ใบขอเบิก)?\nรูปภาพที่แนบใหม่จะถูกอัปโหลดเก็บในโฟลเดอร์ Toray_Spare_Parts_Photos บน Google Drive อัตโนมัติ`)) {
         return;
       }
@@ -4873,7 +5512,11 @@
           parts: state.parts,
           transactions: state.transactions,
           approvals: state.approvals,
-          settings: { managerName: state.managerName }
+          users: state.users,
+          settings: {
+            managerName: state.managerName,
+            usersJson: JSON.stringify(state.users)
+          }
         });
 
         // Update local part photos to Google Drive URLs returned by Apps Script
@@ -4927,6 +5570,7 @@
     }
 
     function disconnectGoogleSheets() {
+      if (!requirePermission('system_admin')) return;
       if (!confirm('ยืนยันตัดการเชื่อมต่อ Google Sheets ในเครื่องนี้หรือไม่? (ข้อมูลใน Google Sheet และในเครื่องจะไม่ถูกลบ)')) return;
       state.gsSync.url = '';
       state.gsSync.key = '';
@@ -5123,7 +5767,8 @@ const SHEET_SCHEMAS = {
     'totalCost', 'machine', 'location', 'requester', 'ref',
     'note', 'requestedAt', 'decidedAt', 'decidedBy', 'rejectReason'
   ],
-  Settings: ['key', 'value', 'updatedAt']
+  Settings: ['key', 'value', 'updatedAt'],
+  Users: ['id', 'username', 'name', 'role', 'pin', 'department', 'active', 'updatedAt']
 };
 
 /**
@@ -5215,6 +5860,7 @@ function doGet(e) {
         transactions: data.transactions,
         approvals: data.approvals,
         settings: data.settings,
+        users: data.users,
         serverTime: new Date().toISOString()
       });
     }
@@ -5283,7 +5929,22 @@ function doPost(e) {
 
     if (action === 'saveSettings') {
       saveSettings_(ss, payload.settings || {});
+      if (payload.settings && payload.settings.usersJson) {
+        try {
+          const parsedUsers = JSON.parse(payload.settings.usersJson);
+          if (Array.isArray(parsedUsers)) {
+            replaceSheetRows_(ensureSheet_(ss, 'Users'), 'Users', parsedUsers.map(userToRow_));
+          }
+        } catch (uErr) {}
+      }
       return jsonResponse_({ ok: true, serverTime: new Date().toISOString() });
+    }
+
+    if (action === 'saveUsers') {
+      const usersIn = Array.isArray(payload.users) ? payload.users : [];
+      replaceSheetRows_(ensureSheet_(ss, 'Users'), 'Users', usersIn.map(userToRow_));
+      saveSettings_(ss, { usersJson: JSON.stringify(usersIn) });
+      return jsonResponse_({ ok: true, count: usersIn.length, serverTime: new Date().toISOString() });
     }
 
     if (action === 'pushAll') {
@@ -5299,6 +5960,10 @@ function doPost(e) {
       replaceSheetRows_(ensureSheet_(ss, 'Transactions'), 'Transactions', txsIn.map(transactionToRow_));
       replaceSheetRows_(ensureSheet_(ss, 'Approvals'), 'Approvals', approvalsIn.map(approvalToRow_));
 
+      if (Array.isArray(payload.users) && payload.users.length > 0) {
+        replaceSheetRows_(ensureSheet_(ss, 'Users'), 'Users', payload.users.map(userToRow_));
+        saveSettings_(ss, { usersJson: JSON.stringify(payload.users) });
+      }
       if (payload.settings) {
         saveSettings_(ss, payload.settings);
       }
@@ -5618,7 +6283,34 @@ function readAllData_(ss) {
     if (r[0]) settings[String(r[0])] = String(r[1] || '');
   });
 
-  return { parts: parts, transactions: transactions, approvals: approvals, settings: settings };
+  const userSheet = ensureSheet_(ss, 'Users');
+  const users = readRows_(userSheet, SHEET_SCHEMAS.Users.length).map(function (r) {
+    return {
+      id: String(r[0] || ''),
+      username: String(r[1] || ''),
+      name: String(r[2] || ''),
+      role: String(r[3] || 'REQUESTER').toUpperCase(),
+      pin: String(r[4] || ''),
+      department: String(r[5] || ''),
+      active: r[6] === true || String(r[6] || '').toUpperCase() === 'TRUE' || String(r[6] || '') === '1',
+      updatedAt: toIsoString_(r[7])
+    };
+  }).filter(function (u) { return Boolean(u.id && u.username); });
+
+  return { parts: parts, transactions: transactions, approvals: approvals, settings: settings, users: users };
+}
+
+function userToRow_(u) {
+  return [
+    String(u.id || ''),
+    String(u.username || '').trim().toLowerCase(),
+    String(u.name || ''),
+    String(u.role || 'REQUESTER').toUpperCase(),
+    String(u.pin || ''),
+    String(u.department || ''),
+    u.active === false ? 'FALSE' : 'TRUE',
+    String(u.updatedAt || new Date().toISOString())
+  ];
 }
 
 function readRows_(sheet, colCount) {
