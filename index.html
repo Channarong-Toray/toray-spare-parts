@@ -1684,6 +1684,11 @@
     let lastModalAnimPayload = null;
     let pendingAuthCallback = null;
 
+    const DEFAULT_GS_URL = 'https://script.google.com/macros/s/AKfycbzJ_rVvdMWGnRFixWvi1lIasoBRdXSHw31q-t78FMyxdfnFzJeJjsqIdq0HYCDlNkvW/exec';
+    const DEFAULT_GS_SHEET_NAME = 'Toray Spare Parts Database';
+    const DEFAULT_GS_SHEET_URL = 'https://docs.google.com/spreadsheets/d/12dm4Nj4-6EqhyUYYZAuE4QA498vkRxpnrmp_cdikVLE/edit';
+    const gsExplicitDisconnect = localStorage.getItem('sp_gs_disconnected') === '1';
+
     const state = {
       parts: [],
       transactions: [],
@@ -1699,10 +1704,10 @@
       managerName: localStorage.getItem('sp_mgr_name') || 'ผู้จัดการแผนกวิศวกรรม',
       managerPin: localStorage.getItem('sp_mgr_pin') || '1234',
       gsSync: {
-        url: localStorage.getItem('sp_gs_url') || '',
+        url: gsExplicitDisconnect ? '' : (localStorage.getItem('sp_gs_url') || DEFAULT_GS_URL),
         key: localStorage.getItem('sp_gs_key') || '',
-        sheetName: localStorage.getItem('sp_gs_sheet_name') || '',
-        sheetUrl: localStorage.getItem('sp_gs_sheet_url') || '',
+        sheetName: gsExplicitDisconnect ? '' : (localStorage.getItem('sp_gs_sheet_name') || DEFAULT_GS_SHEET_NAME),
+        sheetUrl: gsExplicitDisconnect ? '' : (localStorage.getItem('sp_gs_sheet_url') || DEFAULT_GS_SHEET_URL),
         autoSync: localStorage.getItem('sp_gs_autosync') !== '0',
         syncing: false,
         hasPending: false,
@@ -4748,6 +4753,7 @@
         state.gsSync.hasPending = false;
         state.gsSync.lastError = '';
 
+        localStorage.removeItem('sp_gs_disconnected');
         localStorage.setItem('sp_gs_url', state.gsSync.url);
         localStorage.setItem('sp_gs_key', state.gsSync.key);
         localStorage.setItem('sp_gs_sheet_name', state.gsSync.sheetName);
@@ -4804,8 +4810,17 @@
         const remoteTxs = Array.isArray(data.transactions) ? data.transactions : [];
         const remoteApps = Array.isArray(data.approvals) ? data.approvals : [];
 
+        const remoteIsEmpty = remoteParts.length === 0 && remoteTxs.length === 0 && remoteApps.length === 0;
+        if (remoteIsEmpty && state.parts.length > 0 && state.gsSync.autoSync && !localStorage.getItem('sp_gs_auto_seeded')) {
+          localStorage.setItem('sp_gs_auto_seeded', '1');
+          state.gsSync.syncing = false;
+          updateGsSyncUI();
+          await pushAllToGoogleSheets(true);
+          return true;
+        }
+
         // Only overwrite local if remote is non-empty OR user manually triggered pull
-        if (remoteParts.length > 0 || remoteTxs.length > 0 || remoteApps.length > 0 || !silent) {
+        if (!remoteIsEmpty || !silent) {
           const prevHash = JSON.stringify({
             p: state.parts.map((x) => [x.id, x.qty, x.updatedAt, x.photo]),
             t: state.transactions.length,
@@ -4919,6 +4934,7 @@
       state.gsSync.sheetUrl = '';
       state.gsSync.hasPending = false;
       state.gsSync.lastError = '';
+      localStorage.setItem('sp_gs_disconnected', '1');
       localStorage.removeItem('sp_gs_url');
       localStorage.removeItem('sp_gs_key');
       localStorage.removeItem('sp_gs_sheet_name');
@@ -4949,14 +4965,32 @@
       }
     });
 
+    function copyTextSafe(text, onDone) {
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+        if (onDone) onDone();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => { if (onDone) onDone(); }).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
     function copyGsTeamShareLink() {
       const link = buildGsTeamShareLink();
       if (!link) return;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(link).then(() => {
-          showToast('คัดลอกลิงก์เชื่อม Google Sheets อัตโนมัติสำหรับทีมช่างแล้ว!');
-        });
-      }
+      copyTextSafe(link, () => {
+        showToast('คัดลอกลิงก์เชื่อม Google Sheets อัตโนมัติสำหรับทีมช่างแล้ว!');
+      });
     }
 
     function getAppsScriptSourceText() {
@@ -4967,7 +5001,7 @@
     function copyAppsScriptCode() {
       const code = getAppsScriptSourceText();
       if (!code) return;
-      const done = () => {
+      copyTextSafe(code, () => {
         const btn = document.getElementById('btnCopyAppsScript');
         if (btn) {
           const orig = btn.innerHTML;
@@ -4975,18 +5009,7 @@
           setTimeout(() => { btn.innerHTML = orig; }, 2200);
         }
         showToast('คัดลอกโค้ด Apps Script (Code.gs) แล้ว นำไปวางใน Google Sheet ได้เลย');
-      };
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(code).then(done);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = code;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        done();
-      }
+      });
     }
 
     function downloadAppsScriptFile() {
