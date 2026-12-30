@@ -623,10 +623,29 @@
             </div>
           </div>
 
+          <!-- Quick 3-Department Filter Strip (Electric / Mechanic / Utility) -->
+          <div id="deptQuickFilterBar" class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <button type="button" data-dept="all" onclick="setDepartmentFilter('all')" class="dept-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">
+              ทั้งหมด <span id="deptCountAll" class="ml-1 opacity-80 tabular-nums">0</span>
+            </button>
+            <button type="button" data-dept="Electric" onclick="setDepartmentFilter('Electric')" class="dept-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">
+              ⚡ Electric <span id="deptCountElectric" class="ml-1 opacity-80 tabular-nums">0</span>
+            </button>
+            <button type="button" data-dept="Mechanic" onclick="setDepartmentFilter('Mechanic')" class="dept-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">
+              ⚙️ Mechanic <span id="deptCountMechanic" class="ml-1 opacity-80 tabular-nums">0</span>
+            </button>
+            <button type="button" data-dept="Utility" onclick="setDepartmentFilter('Utility')" class="dept-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">
+              💧 Utility <span id="deptCountUtility" class="ml-1 opacity-80 tabular-nums">0</span>
+            </button>
+          </div>
+
           <div id="secondaryFilters" class="hidden sm:flex flex-wrap items-center justify-between gap-2 pt-1">
             <div class="flex flex-wrap items-center gap-2">
-              <select id="filterCategory" onchange="renderInventory()" class="input-field rounded-lg px-2.5 py-1.5 text-xs">
-                <option value="all">ทุกหมวดหมู่</option>
+              <select id="filterCategory" onchange="setDepartmentFilter(this.value)" class="input-field rounded-lg px-2.5 py-1.5 text-xs font-medium">
+                <option value="all">ทุกฝ่าย (Electric / Mechanic / Utility)</option>
+                <option value="Electric">⚡ Electric (ฝ่ายไฟฟ้า)</option>
+                <option value="Mechanic">⚙️ Mechanic (ฝ่ายเครื่องกล)</option>
+                <option value="Utility">💧 Utility (ฝ่ายสาธารณูปโภค)</option>
               </select>
               <select id="filterStatus" onchange="syncStatusFilter(this.value)" class="input-field rounded-lg px-2.5 py-1.5 text-xs">
                 <option value="all">ทุกสถานะสต็อก</option>
@@ -814,6 +833,12 @@
               <option value="30">30 วันล่าสุด</option>
               <option value="month">เดือนนี้</option>
             </select>
+            <select id="analyticsDeptFilter" onchange="renderAnalytics()" class="input-field rounded-lg px-3 py-1.5 text-xs font-medium">
+              <option value="all">ทุกฝ่าย (Electric / Mechanic / Utility)</option>
+              <option value="Electric">⚡ Electric (ฝ่ายไฟฟ้า)</option>
+              <option value="Mechanic">⚙️ Mechanic (ฝ่ายเครื่องกล)</option>
+              <option value="Utility">💧 Utility (ฝ่ายสาธารณูปโภค)</option>
+            </select>
             <select id="analyticsMachineFilter" onchange="renderAnalytics()" class="input-field rounded-lg px-3 py-1.5 text-xs font-medium">
               <option value="all">ทุกเครื่องจักร</option>
             </select>
@@ -826,6 +851,9 @@
             </button>
           </div>
         </div>
+
+        <!-- 3-Department Withdrawal Breakdown (Electric / Mechanic / Utility) -->
+        <div id="analyticsDeptBreakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
 
         <!-- Analytics Executive KPI Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1158,17 +1186,12 @@
             </div>
           </div>
           <div>
-            <label for="fCategory" class="block text-xs font-semibold mb-1">หมวดหมู่ <span style="color: var(--error);">*</span></label>
-            <input id="fCategory" list="categoryOptions" required placeholder="เลือกหรือพิมพ์หมวดหมู่ใหม่" class="input-field w-full rounded-lg px-3 py-2 text-sm" />
-            <datalist id="categoryOptions">
-              <option value="ลูกปืน (Bearing)"></option>
-              <option value="นิวเมติกส์ (Pneumatic)"></option>
-              <option value="ไฟฟ้าและเซ็นเซอร์ (Electrical)"></option>
-              <option value="สายพานและซีล (Belt & Seal)"></option>
-              <option value="มอเตอร์และเกียร์ (Motor & Gear)"></option>
-              <option value="ไฮดรอลิกและปั๊ม (Hydraulic & Pump)"></option>
-              <option value="น็อตและวัสดุสิ้นเปลือง (Consumables)"></option>
-            </datalist>
+            <label for="fCategory" class="block text-xs font-semibold mb-1">ประเภทอะไหล่ / ฝ่าย (Department) <span style="color: var(--error);">*</span></label>
+            <select id="fCategory" required class="input-field w-full rounded-lg px-3 py-2 text-sm font-medium">
+              <option value="Electric">⚡ Electric (ฝ่ายไฟฟ้า / คอนโทรล / เซ็นเซอร์)</option>
+              <option value="Mechanic">⚙️ Mechanic (ฝ่ายเครื่องกล / ลูกปืน / สายพาน / นิวเมติกส์)</option>
+              <option value="Utility">💧 Utility (ฝ่ายสาธารณูปโภค / ปั๊มน้ำ / ลม / โบลเวอร์ / ชิลเลอร์)</option>
+            </select>
           </div>
         </div>
 
@@ -2037,7 +2060,7 @@
           id: 'p-brg-6205',
           code: 'BRG-6205-2RS',
           name: 'ตลับลูกปืนเม็ดกลม 6205-2RS',
-          category: 'ลูกปืน (Bearing)',
+          category: 'Mechanic',
           spec: 'SKF 6205-2RS1 (ID 25 × OD 52 × W 15 mm)',
           rackId: 'A-01',
           tier: 2,
@@ -2056,7 +2079,7 @@
           id: 'p-pnu-sv52',
           code: 'PNU-SV52-24V',
           name: 'โซลินอยด์วาล์วลม 5/2 Way 24VDC',
-          category: 'นิวเมติกส์ (Pneumatic)',
+          category: 'Mechanic',
           spec: 'SMC SY5120-5LZD-01 Port 1/8"',
           rackId: 'B-03',
           tier: 3,
@@ -2075,7 +2098,7 @@
           id: 'p-elc-prx12',
           code: 'ELC-PRX-M12',
           name: 'พร็อกซิมิตี้เซ็นเซอร์ M12 NPN',
-          category: 'ไฟฟ้าและเซ็นเซอร์ (Electrical)',
+          category: 'Electric',
           spec: 'Omron E2E-X5ME1 ระยะตรวจจับ 5mm สาย 2m',
           rackId: 'F-01',
           tier: 3,
@@ -2094,7 +2117,7 @@
           id: 'p-blt-vb52',
           code: 'BLT-VB-B52',
           name: 'สายพานร่องวี Industrial V-Belt B-52',
-          category: 'สายพานและซีล (Belt & Seal)',
+          category: 'Utility',
           spec: 'Mitsuboshi B-52 ความยาว 52 นิ้ว ทนความร้อน',
           rackId: 'D-01',
           tier: 2,
@@ -2113,7 +2136,7 @@
           id: 'p-sel-mc25',
           code: 'SEL-MC-25MM',
           name: 'แมคคานิคอลซีลปั๊มน้ำ 25mm',
-          category: 'สายพานและซีล (Belt & Seal)',
+          category: 'Utility',
           spec: 'Burgmann MG1-25/G60 Carbon/Ceramic/Viton',
           rackId: 'E-01',
           tier: 3,
@@ -2132,7 +2155,7 @@
           id: 'p-elc-ctr32',
           code: 'ELC-CTR-32A',
           name: 'แมกเนติกคอนแทคเตอร์ 3P 32A 220V',
-          category: 'ไฟฟ้าและเซ็นเซอร์ (Electrical)',
+          category: 'Electric',
           spec: 'Mitsubishi S-T32 Coil 220VAC 2NO+2NC',
           rackId: 'F-02',
           tier: 2,
@@ -3551,13 +3574,112 @@
       });
     }
 
+    const PART_DEPARTMENTS = ['Electric', 'Mechanic', 'Utility'];
+    const DEPT_META = {
+      Electric: {
+        label: 'Electric',
+        thLabel: 'ฝ่ายไฟฟ้า',
+        icon: '⚡',
+        bg: '#DBEAFE',
+        fg: '#1D4ED8',
+        border: '#93C5FD',
+        activeBg: 'linear-gradient(90deg, #1D4ED8 0%, #2563EB 100%)',
+        codePrefix: 'ELC'
+      },
+      Mechanic: {
+        label: 'Mechanic',
+        thLabel: 'ฝ่ายเครื่องกล',
+        icon: '⚙️',
+        bg: '#FEF3C7',
+        fg: '#B45309',
+        border: '#FCD34D',
+        activeBg: 'linear-gradient(90deg, #B45309 0%, #D97706 100%)',
+        codePrefix: 'MEC'
+      },
+      Utility: {
+        label: 'Utility',
+        thLabel: 'ฝ่ายสาธารณูปโภค',
+        icon: '💧',
+        bg: '#CCFBF1',
+        fg: '#0F766E',
+        border: '#5EEAD4',
+        activeBg: 'linear-gradient(90deg, #0F766E 0%, #0D9488 100%)',
+        codePrefix: 'UTL'
+      }
+    };
+
+    function normalizeDepartment(cat, partObj = null) {
+      const raw = String(cat || '').trim();
+      const lower = raw.toLowerCase();
+      if (lower === 'electric' || lower.includes('elec') || raw.includes('ไฟฟ้า') || raw.includes('เซ็นเซอร์')) return 'Electric';
+      if (lower === 'utility' || lower.includes('util') || raw.includes('สาธารณูปโภค') || raw.includes('ปั๊ม') || raw.includes('ชิลเลอร์') || raw.includes('โบลเวอร์')) return 'Utility';
+      if (lower === 'mechanic' || lower.includes('mech') || raw.includes('เครื่องกล') || raw.includes('ลูกปืน') || raw.includes('นิวเมติก') || raw.includes('สายพาน') || raw.includes('ซีล')) {
+        if (partObj && partObj.machine && /pump|blower|chiller|boiler|compressor|water|air/i.test(partObj.machine)) {
+          return 'Utility';
+        }
+        return 'Mechanic';
+      }
+      return 'Mechanic';
+    }
+
+    function renderDeptBadge(cat, partObj = null) {
+      const dept = normalizeDepartment(cat, partObj);
+      const m = DEPT_META[dept] || DEPT_META.Mechanic;
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold" style="background-color:${m.bg}; color:${m.fg}; border: 1px solid ${m.border};">${m.icon} ${m.label}</span>`;
+    }
+
+    function setDepartmentFilter(dept) {
+      const sel = document.getElementById('filterCategory');
+      if (sel) sel.value = dept || 'all';
+      updateDeptPillUI();
+      renderInventory();
+    }
+
+    function updateDeptPillUI() {
+      const sel = document.getElementById('filterCategory');
+      const active = sel ? (sel.value || 'all') : 'all';
+      const counts = { all: state.parts.length, Electric: 0, Mechanic: 0, Utility: 0 };
+      state.parts.forEach((p) => {
+        const d = normalizeDepartment(p.category, p);
+        if (counts[d] !== undefined) counts[d] += 1;
+      });
+      const elAll = document.getElementById('deptCountAll');
+      const elE = document.getElementById('deptCountElectric');
+      const elM = document.getElementById('deptCountMechanic');
+      const elU = document.getElementById('deptCountUtility');
+      if (elAll) elAll.textContent = counts.all;
+      if (elE) elE.textContent = counts.Electric;
+      if (elM) elM.textContent = counts.Mechanic;
+      if (elU) elU.textContent = counts.Utility;
+
+      document.querySelectorAll('#deptQuickFilterBar .dept-pill').forEach((btn) => {
+        const d = btn.getAttribute('data-dept');
+        const isActive = d === active;
+        if (isActive) {
+          btn.style.background = d === 'all'
+            ? 'linear-gradient(90deg, #0B3189 0%, #1C54E4 100%)'
+            : (DEPT_META[d] ? DEPT_META[d].activeBg : '#154AD1');
+          btn.style.color = '#ffffff';
+          btn.style.borderColor = 'transparent';
+        } else {
+          btn.style.background = 'var(--card)';
+          btn.style.color = 'var(--foreground)';
+          btn.style.borderColor = 'var(--border)';
+        }
+      });
+    }
+
     function populateCategoryFilter() {
       const sel = document.getElementById('filterCategory');
       const prev = sel.value || 'all';
-      const cats = Array.from(new Set(state.parts.map((p) => p.category).filter(Boolean))).sort();
-      sel.innerHTML = `<option value="all">ทุกหมวดหมู่ (${cats.length})</option>` +
-        cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      sel.value = cats.includes(prev) ? prev : 'all';
+      sel.innerHTML = `
+        <option value="all">ทุกฝ่าย (Electric / Mechanic / Utility)</option>
+        <option value="Electric">⚡ Electric (ฝ่ายไฟฟ้า)</option>
+        <option value="Mechanic">⚙️ Mechanic (ฝ่ายเครื่องกล)</option>
+        <option value="Utility">💧 Utility (ฝ่ายสาธารณูปโภค)</option>
+      `;
+      sel.value = (prev === 'all' || PART_DEPARTMENTS.includes(prev)) ? prev : 'all';
+      updateDeptPillUI();
     }
 
     function getFilteredParts() {
@@ -3568,14 +3690,15 @@
       const sort = document.getElementById('sortSelect').value;
 
       let list = state.parts.filter((p) => {
-        if (cat !== 'all' && p.category !== cat) return false;
+        const dept = normalizeDepartment(p.category, p);
+        if (cat !== 'all' && dept !== cat) return false;
         const st = getStockStatus(p);
         if (status === 'low' && st.group !== 'low') return false;
         if (status === 'out' && st.key !== 'out') return false;
         if (status === 'normal' && st.key !== 'normal') return false;
         if (status === 'over' && st.key !== 'over') return false;
         if (q) {
-          const hay = [p.code, p.name, p.spec, p.category, p.location, p.machine, p.notes].join(' ').toLowerCase();
+          const hay = [p.code, p.name, p.spec, p.category, dept, p.location, p.machine, p.notes].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -3596,6 +3719,7 @@
     }
 
     function renderInventory() {
+      updateDeptPillUI();
       const list = getFilteredParts();
       document.getElementById('inventoryResultCount').textContent = `แสดง ${list.length} จาก ${state.parts.length} รายการ`;
 
@@ -3661,6 +3785,7 @@
                       <button type="button" onclick="openDetailModal('${p.id}')" class="text-left font-bold text-sm leading-snug hover:underline line-clamp-2">${escapeHtml(p.name)}</button>
                       <div class="text-xs text-[var(--muted-foreground)] truncate" title="${escapeHtml(p.spec)}">${escapeHtml(p.spec || p.category)}</div>
                       <div class="flex flex-wrap gap-1.5 pt-0.5">
+                        ${renderDeptBadge(p.category, p)}
                         ${p.machine ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs badge-muted">⚙ ${escapeHtml(p.machine)}</span>` : ''}
                         ${reserved > 0 ? `<button type="button" onclick="switchTab('approvals')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold badge-warning">⏳ รออนุมัติเบิก ${reserved} ${escapeHtml(p.unit)}</button>` : ''}
                       </div>
@@ -3699,6 +3824,7 @@
                   <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]" style="background-color: color-mix(in srgb, var(--background) 60%, var(--card));">
                     <th class="py-3 px-3 font-semibold">รูป / รหัสอะไหล่</th>
                     <th class="py-3 px-3 font-semibold">ชื่ออะไหล่ / รุ่น</th>
+                    <th class="py-3 px-3 font-semibold">ฝ่าย</th>
                     <th class="py-3 px-3 font-semibold">ตำแหน่งชั้นวาง</th>
                     <th class="py-3 px-3 font-semibold text-right">คงเหลือ</th>
                     <th class="py-3 px-3 font-semibold text-center">Min / Max</th>
@@ -3719,7 +3845,10 @@
                         </td>
                         <td class="py-2.5 px-3 max-w-[240px]">
                           <button type="button" onclick="openDetailModal('${p.id}')" class="font-semibold text-left hover:underline block truncate max-w-full">${escapeHtml(p.name)}</button>
-                          <span class="text-[var(--muted-foreground)] block truncate">${escapeHtml(p.spec || p.category)}</span>
+                          <span class="text-[var(--muted-foreground)] block truncate">${escapeHtml(p.spec || p.machine || '-')}</span>
+                        </td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">
+                          ${renderDeptBadge(p.category, p)}
                         </td>
                         <td class="py-2.5 px-3 whitespace-nowrap">
                           <button type="button" onclick="locatePartById('${p.id}')" class="btn-locate px-2 py-0.5 rounded font-semibold">📍 ${escapeHtml(p.location)}</button>
@@ -3989,11 +4118,26 @@
       renderAnalytics();
     }
 
-    function getFilteredOutTransactions() {
+    function getTxDepartment(tx) {
+      const pObj = state.parts.find((x) => x.id === tx.partId || x.code === tx.partCode);
+      if (pObj) return normalizeDepartment(pObj.category, pObj);
+      return normalizeDepartment(tx.partCode || tx.partName, tx);
+    }
+
+    function selectAnalyticsDept(dept) {
+      const sel = document.getElementById('analyticsDeptFilter');
+      if (!sel) return;
+      sel.value = (sel.value === dept) ? 'all' : dept;
+      renderAnalytics();
+    }
+
+    function getFilteredOutTransactions(ignoreDeptFilter = false) {
       const periodEl = document.getElementById('analyticsPeriod');
       const machEl = document.getElementById('analyticsMachineFilter');
+      const deptEl = document.getElementById('analyticsDeptFilter');
       const period = periodEl ? periodEl.value : 'all';
       const machFilter = machEl ? machEl.value : 'all';
+      const deptFilter = (!ignoreDeptFilter && deptEl) ? deptEl.value : 'all';
 
       const now = Date.now();
       const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
@@ -4005,6 +4149,7 @@
         if (period === '30' && now - ts > 30 * 86400000) return false;
         if (period === 'month' && ts < startOfMonth) return false;
         if (machFilter !== 'all' && getTxMachine(t) !== machFilter) return false;
+        if (deptFilter !== 'all' && getTxDepartment(t) !== deptFilter) return false;
         return true;
       }).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
     }
@@ -4022,6 +4167,33 @@
       machSel.innerHTML = `<option value="all">ทุกเครื่องจักร (${sortedMachines.length})</option>` +
         sortedMachines.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
       machSel.value = sortedMachines.includes(prevMach) ? prevMach : 'all';
+
+      // Render 3-Department Summary Cards (Electric / Mechanic / Utility)
+      const deptBox = document.getElementById('analyticsDeptBreakdown');
+      const activeDept = (document.getElementById('analyticsDeptFilter') || {}).value || 'all';
+      const allDeptOuts = getFilteredOutTransactions(true);
+      if (deptBox) {
+        deptBox.innerHTML = PART_DEPARTMENTS.map((d) => {
+          const meta = DEPT_META[d];
+          const dOuts = allDeptOuts.filter((t) => getTxDepartment(t) === d);
+          const dCost = dOuts.reduce((s, t) => s + getTxCost(t), 0);
+          const dPartsCount = state.parts.filter((p) => normalizeDepartment(p.category, p) === d).length;
+          const isSel = activeDept === d;
+          return `
+            <button type="button" onclick="selectAnalyticsDept('${d}')" class="surface-card rounded-xl p-3.5 text-left transition-all cursor-pointer" style="border-width: 2px; border-color: ${isSel ? meta.fg : 'var(--card-border)'};">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold" style="background-color:${meta.bg}; color:${meta.fg}; border: 1px solid ${meta.border};">${meta.icon} ${meta.label}</span>
+                <span class="text-[11px] text-[var(--muted-foreground)]">${dPartsCount} รายการในคลัง</span>
+              </div>
+              <div class="mt-2 flex items-baseline justify-between gap-2">
+                <span class="text-lg font-extrabold tabular-nums" style="color:${meta.fg};">${formatCurrency(dCost)}</span>
+                <span class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">เบิก ${dOuts.length} ครั้ง</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${meta.thLabel} ${isSel ? '• กำลังกรองฝ่ายนี้ (คลิกเพื่อดูทั้งหมด)' : '• คลิกเพื่อกรองกราฟ'}</div>
+            </button>
+          `;
+        }).join('');
+      }
 
       // Style metric toggle pills
       ['count', 'qty', 'cost'].forEach((m) => {
@@ -4431,7 +4603,7 @@
         document.getElementById('partModalTitle').textContent = `แก้ไขข้อมูลอะไหล่: ${p.code}`;
         document.getElementById('fCode').value = p.code;
         document.getElementById('fName').value = p.name;
-        document.getElementById('fCategory').value = p.category || '';
+        document.getElementById('fCategory').value = normalizeDepartment(p.category, p);
         document.getElementById('fSpec').value = p.spec || '';
         document.getElementById('fRackId').value = p.rackId || 'A-01';
         syncFormLocationPreview();
@@ -4447,6 +4619,8 @@
         delBtn.classList.remove('hidden');
       } else {
         document.getElementById('partModalTitle').textContent = 'เพิ่มรายการอะไหล่ใหม่';
+        const curDeptFilter = (document.getElementById('filterCategory') || {}).value;
+        document.getElementById('fCategory').value = PART_DEPARTMENTS.includes(curDeptFilter) ? curDeptFilter : 'Mechanic';
         document.getElementById('fRackId').value = presetRackId || 'A-01';
         syncFormLocationPreview();
         document.getElementById('fTier').value = '2';
@@ -4465,14 +4639,8 @@
     function closePartModal() { document.getElementById('partModal').classList.add('hidden'); }
 
     function autoGenerateCode() {
-      const cat = (document.getElementById('fCategory').value || 'PRT').trim();
-      let prefix = 'PRT';
-      if (cat.includes('Bearing') || cat.includes('ลูกปืน')) prefix = 'BRG';
-      else if (cat.includes('Pneumatic') || cat.includes('นิวเมติกส์')) prefix = 'PNU';
-      else if (cat.includes('Electrical') || cat.includes('ไฟฟ้า')) prefix = 'ELC';
-      else if (cat.includes('Belt') || cat.includes('สายพาน')) prefix = 'BLT';
-      else if (cat.includes('Motor') || cat.includes('มอเตอร์')) prefix = 'MTR';
-      else if (cat.includes('Hydraulic') || cat.includes('ปั๊ม')) prefix = 'HYD';
+      const dept = normalizeDepartment(document.getElementById('fCategory').value);
+      const prefix = (DEPT_META[dept] && DEPT_META[dept].codePrefix) || 'PRT';
       document.getElementById('fCode').value = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
     }
 
@@ -5009,7 +5177,7 @@
         </div>
 
         <div class="surface-subtle rounded-xl p-3.5 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
-          <div><span class="text-[var(--muted-foreground)]">หมวดหมู่:</span> <strong class="block mt-0.5">${escapeHtml(p.category || '-')}</strong></div>
+          <div><span class="text-[var(--muted-foreground)]">ฝ่าย / ประเภท:</span> <div class="mt-0.5">${renderDeptBadge(p.category, p)}</div></div>
           <div><span class="text-[var(--muted-foreground)]">ตำแหน่งจัดเก็บ:</span> <strong class="block mt-0.5" style="color:var(--primary);">📍 ${escapeHtml(p.location || '-')}</strong></div>
           <div><span class="text-[var(--muted-foreground)]">รุ่น / สเปก:</span> <strong class="block mt-0.5">${escapeHtml(p.spec || '-')}</strong></div>
           <div><span class="text-[var(--muted-foreground)]">เครื่องจักรที่ใช้:</span> <strong class="block mt-0.5">${escapeHtml(p.machine || '-')}</strong></div>
